@@ -117,7 +117,7 @@ export async function testEnginePackage(script: Blob, assets: EngineAsset[]): Pr
     worker.post('position startpos')
     worker.post('go depth 1')
     const best = await worker.waitFor((line) => line.startsWith('bestmove '), 30_000, 'The engine did not return a move.')
-    const move = best.trim().split(/\\s+/)[1]
+    const move = best.trim().split(/\s+/)[1]
     if (!move) throw new Error('The engine returned an empty move.')
     return move
   } finally {
