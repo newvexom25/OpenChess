@@ -714,7 +714,13 @@
       "brown": "Brown",
       "blue": "Blue",
       "gray": "Gray",
-      "purple": "Purple"
+      "purple": "Purple",
+      "blackwhite": "Black & White",
+      "red": "Terracotta",
+      "premium-black": "Premium Black",
+      "premium-blue": "Premium Blue",
+      "premium-green": "Premium Green",
+      "cream": "Cream"
     },
     "sound": "Sound",
     "coords": "Coordinates",
@@ -742,7 +748,14 @@
     "source": "Source code on GitHub",
     "showToken": "Show token",
     "hideToken": "Hide token",
-    "backupSub": "Export your data to a file or restore a backup, on your profile"
+    "backupSub": "Export your data to a file or restore a backup, on your profile",
+    "personalizedTheme": "Personalized theme",
+    "skins": {
+      "gold": "Black & Gold",
+      "blue": "Blue",
+      "green": "Green",
+      "cream": "Cream White"
+    }
   },
   "training": {
     "title": "Your weak spots",
