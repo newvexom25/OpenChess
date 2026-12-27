@@ -95,8 +95,10 @@ export class Engine {
       }
       if (this.destroyed) return
       if (!this.uci) this.uci = new UciWorker(ENGINE_URL, 'Stockfish')
+      const worker = this.uci
+      if (!worker) throw new Error('Engine worker is unavailable.')
       this.send('uci')
-      await this.uci.waitFor((l) => l.trim() === 'uciok')
+      await worker.waitFor((l) => l.trim() === 'uciok')
       if (nnueUrl) this.send('setoption name EvalFile value ' + nnueUrl)
       // phones with little memory get a smaller hash (several engines can be alive at once)
       const lowMemory = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4
