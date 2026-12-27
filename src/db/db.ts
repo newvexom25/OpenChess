@@ -96,6 +96,9 @@ export interface ErrorCounts {
 export interface CloneRow {
   id: string
   name: string
+  /** Optional display name and local portrait selected by the player. */
+  displayName?: string
+  avatarDataUrl?: string
   source: 'chesscom' | 'lichess' | 'local'
   username: string
   period: 'all' | 'recent' | 'year' | 'yearAgo'
@@ -106,6 +109,19 @@ export interface CloneRow {
   book: Record<string, Record<string, number>>
   /** errors per phase; missing when no game could be analysed */
   errors?: Record<'opening' | 'middlegame' | 'endgame', ErrorCounts>
+}
+
+/** A locally installed UCI engine worker package. Binary sidecars are kept in IndexedDB with its JS launcher. */
+export interface EngineAsset { name: string; blob: Blob }
+export interface EngineRow {
+  id: string
+  name: string
+  avatarDataUrl?: string
+  scriptName: string
+  script: Blob
+  assets: EngineAsset[]
+  createdAt: number
+  testedAt: number
 }
 
 /** Small key/value records: ratings, settings, rush records, bot results. */
@@ -120,6 +136,7 @@ export class OpenChessDB extends Dexie {
   lessonProgress!: EntityTable<LessonProgressRow, 'id'>
   kv!: EntityTable<KvRow, 'id'>
   clones!: EntityTable<CloneRow, 'id'>
+  engines!: EntityTable<EngineRow, 'id'>
 
   constructor() {
     super('open-chess')
@@ -133,6 +150,8 @@ export class OpenChessDB extends Dexie {
     this.version(2).stores({ clones: 'id, createdAt' })
     // the record against one bot reads only that bot's games, not every game with its PGN and review
     this.version(3).stores({ games: 'id, updatedAt, date, source, externalId, [source+botId]' })
+    // Custom UCI engines stay local: worker scripts, WASM modules and NNUE weights can be sizeable.
+    this.version(4).stores({ engines: 'id, name, createdAt' })
   }
 }
 
