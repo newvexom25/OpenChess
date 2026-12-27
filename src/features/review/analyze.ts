@@ -53,7 +53,7 @@ export interface Analyst {
 }
 
 /** Stockfish over a chess game, sharing its searches with the feedback given during the game. */
-export async function chessAnalyst(parsed: ParsedGame, depth: number): Promise<Analyst> {
+export async function chessAnalyst(parsed: ParsedGame, depth: number, movetime = 1200): Promise<Analyst> {
   const engine = sharedEngine()
   await engine.newGame()
   const isBook = await bookChecker()
@@ -73,7 +73,7 @@ export async function chessAnalyst(parsed: ParsedGame, depth: number): Promise<A
       // searched already, e.g. for the feedback during the game: the same numbers give the same labels
       const cached = getCachedEval(depth, fen, history)
       if (cached) return cached
-      const run = () => engine.search(fen, reviewSearchOptions(depth, history))
+      const run = () => engine.search(fen, reviewSearchOptions(depth, history, movetime))
       let r = await run()
       // another user of the shared engine can cut this search short: redo it instead of storing junk
       for (let retry = 0; retry < MAX_RETRIES && !signal?.cancelled && isCut(r); retry++) {
