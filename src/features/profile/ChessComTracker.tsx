@@ -12,6 +12,15 @@ const API_REFRESH_FLOOR_MS = 12 * 60 * 60 * 1000
 const TRACKER_KEY = (user: string) => 'chesscom-tracker:' + user.toLowerCase()
 
 type TrackerStamp = { lastCheckAt: number; lastApiAt: number }
+type PublicRating = { last?: { rating?: number }; best?: { rating?: number } }
+type PublicStats = {
+  chess_rapid?: PublicRating
+  chess_blitz?: PublicRating
+  chess_bullet?: PublicRating
+  chess_daily?: PublicRating
+  fide?: number
+  tactics?: PublicRating
+}
 
 export function ChessComTracker() {
   const username = useSettings((s) => s.chessComUsername.trim())
@@ -21,8 +30,25 @@ export function ChessComTracker() {
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+  const [publicStats, setPublicStats] = useState<PublicStats | null>(null)
+  const [publicStatsError, setPublicStatsError] = useState('')
   const active = useRef<AbortController | null>(null)
   const busyRef = useRef(false)
+
+  useEffect(() => {
+    if (!username) { setPublicStats(null); return }
+    const controller = new AbortController()
+    setPublicStats(null)
+    setPublicStatsError('')
+    void fetch('https://api.chess.com/pub/player/' + encodeURIComponent(username.toLowerCase()) + '/stats', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(response.status === 404 ? 'Chess.com profile not found.' : 'Public Chess.com ratings could not be loaded.')
+        return await response.json() as PublicStats
+      })
+      .then(setPublicStats)
+      .catch((e: unknown) => { if ((e as Error)?.name !== 'AbortError') setPublicStatsError((e as Error)?.message || 'Public ratings unavailable.') })
+    return () => controller.abort()
+  }, [username])
 
   const stats = useLiveQuery(async () => {
     if (!username) return null
@@ -76,7 +102,7 @@ export function ChessComTracker() {
 
       const target = deep ? 100 : 20
       const archiveUrls = await chesscomArchives(username, controller.signal)
-      const downloaded = []
+      const downloaded: Awaited<ReturnType<typeof chesscomMonth>> = []
       for (const url of archiveUrls) {
         if (controller.signal.aborted) throw new DOMException('Cancelled', 'AbortError')
         const month = await chesscomMonth(url, controller.signal)
@@ -102,6 +128,7 @@ export function ChessComTracker() {
           continue
         }
         const parsed = parseGame(row.pgn)
+        if (!row.userColor) { skippedCount++; setProgress({ done: i + 1, total: selected.length }); continue }
         const analyst = await chessAnalyst(parsed, depth, movetime)
         const signal = { cancelled: false }
         const abortReview = () => {
@@ -161,6 +188,15 @@ export function ChessComTracker() {
         </div>
         <a className="text-sm font-semibold text-accent underline" href={'https://www.chess.com/member/' + encodeURIComponent(username)} target="_blank" rel="noreferrer">Open profile</a>
       </div>
+      {publicStats && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="Rapid" value={publicStats.chess_rapid?.last?.rating?.toString() ?? '—'} sub={publicStats.chess_rapid?.best?.rating ? 'Peak ' + publicStats.chess_rapid.best.rating : undefined} />
+          <Stat label="Blitz" value={publicStats.chess_blitz?.last?.rating?.toString() ?? '—'} sub={publicStats.chess_blitz?.best?.rating ? 'Peak ' + publicStats.chess_blitz.best.rating : undefined} />
+          <Stat label="Bullet" value={publicStats.chess_bullet?.last?.rating?.toString() ?? '—'} sub={publicStats.chess_bullet?.best?.rating ? 'Peak ' + publicStats.chess_bullet.best.rating : undefined} />
+          <Stat label="Daily" value={publicStats.chess_daily?.last?.rating?.toString() ?? '—'} sub={publicStats.chess_daily?.best?.rating ? 'Peak ' + publicStats.chess_daily.best.rating : undefined} />
+        </div>
+      )}
+      {publicStatsError && <p className="text-xs text-fg-3">{publicStatsError}</p>}
       {stats ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Games reviewed" value={String(stats.reviewed)} sub={'of ' + stats.total + ' recent games'} />
