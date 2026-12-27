@@ -229,7 +229,7 @@ test('a new page starts at the top and going back returns to where the old one w
 
 test('settings are kept after a reload', async ({ page }) => {
   await page.goto('/#/settings')
-  const blue = page.getByRole('button', { name: 'Blue', exact: true })
+  const blue = page.locator('button[data-board="blue"]')
   await blue.click()
   await expect(page.locator('html')).toHaveAttribute('data-board', 'blue')
 
