@@ -329,7 +329,7 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
   }, [at, mode])
   useEffect(() => {
     if (!linePlaying || !pickedLine) return
-    const maxStep = Math.min(10, lineLength)
+    const maxStep = Math.min(20, lineLength)
     if (lineStep >= maxStep) { setLinePlaying(false); return }
     const timer = window.setTimeout(() => stepLine(1), playbackSeconds * 1000)
     return () => window.clearTimeout(timer)
