@@ -44,7 +44,7 @@ export default function EngineManager() {
         if (file.name.toLowerCase().endsWith('.zip')) expanded.push(...await unzipEnginePackage(file))
         else expanded.push({ name: file.name, blob: file })
       }
-      const scriptFile = expanded.find((f) => f.name.toLowerCase().endsWith('.js'))
+      const scriptFile = expanded.find((f) => /^(engine|stockfish)([-_.][^/]*)?\\.js$/i.test(f.name.split('/').pop() ?? f.name)) ?? expanded.find((f) => f.name.toLowerCase().endsWith('.js'))
       if (!scriptFile) throw new Error('Choose a UCI JavaScript worker (.js), or a ZIP containing one. WASM and NNUE files are companion assets, not standalone engines.')
       const assets = expanded.filter((f) => /\.(wasm|nnue)$/i.test(f.name)).map((f) => ({ name: f.name, blob: f.blob }))
       setPending({ scriptName: scriptFile.name, script: scriptFile.blob, assets })
