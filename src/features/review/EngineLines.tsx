@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, CaretLeft, CaretRight, Eye, Pause, Play } from '@phosphor-icons/react'
+import { ArrowsClockwise, CaretLeft, CaretRight, Eye, Pause } from '@phosphor-icons/react'
 import type { PvLine } from '../../engine/engine'
 import { EngineLine, LINE_MOVES } from '../analysis/EngineLine'
 import { lineSans, type ReviewRules } from './rules'
