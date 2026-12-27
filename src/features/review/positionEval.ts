@@ -11,7 +11,7 @@ export const REVIEW_MOVETIME = 1200
 /** Three lines: the second and third lines help compare alternative engine plans. */
 const MULTIPV = 3
 /** Short PVs are all the review keeps; they also keep the cache small. */
-export const PV_KEEP = 8
+export const PV_KEEP = 20
 const CACHE_MAX = 3000
 
 export function reviewSearchOptions(depth: number, history?: SearchOptions['history'], movetime = REVIEW_MOVETIME): SearchOptions {
