@@ -115,7 +115,7 @@ describe('variantEval', () => {
     const first = await variantEval(engine, gardner, gardner.fen, [], gardner.fen, 14)
     expect(search).toHaveBeenCalledWith(gardner, gardner.fen, [], { movetime: 1200, depth: 14, random: 0 }, 'w', 2)
     expect(first?.score).toEqual({ cp: 30 })
-    expect(first?.lines[0].pv).toHaveLength(8)
+    expect(first?.lines[0].pv).toHaveLength(20)
     expect(await variantEval(engine, gardner, gardner.fen, [], gardner.fen, 14)).toBe(first)
     expect(search).toHaveBeenCalledTimes(1)
     // another depth, or the same position under other rules, is another search
