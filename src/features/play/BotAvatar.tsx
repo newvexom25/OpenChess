@@ -55,7 +55,7 @@ const CHALLENGE_MARK: Record<ChallengeKind, Icon> = {
 /** Bot portrait on the bot's colour; the expression follows the game through `mood`. */
 export function BotAvatar({ bot, size = 40, mood = 'neutral', className = '' }: { bot: Bot; size?: number; mood?: Mood; className?: string }) {
   const face = bot.avatar ?? bot.id
-  const src = portrait(face, mood) ?? portrait(face, 'neutral')
+  const src = bot.portraitUrl ?? portrait(face, mood) ?? portrait(face, 'neutral')
   // clones have no portrait: the same initial tile as any other player
   if (!src) return <Avatar label={bot.name} hue={bot.hue} size={size} className={className} />
   // a borrowed portrait (the challenge Stockfishes share the cod photo) is framed in the bot's own colour;
