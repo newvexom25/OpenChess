@@ -14,8 +14,8 @@ const MULTIPV = 3
 export const PV_KEEP = 8
 const CACHE_MAX = 3000
 
-export function reviewSearchOptions(depth: number, history?: SearchOptions['history']): SearchOptions {
-  return { depth, multipv: MULTIPV, movetime: REVIEW_MOVETIME, history }
+export function reviewSearchOptions(depth: number, history?: SearchOptions['history'], movetime = REVIEW_MOVETIME): SearchOptions {
+  return { depth, multipv: MULTIPV, movetime, history }
 }
 
 /**
