@@ -80,7 +80,7 @@ export const useSettings = create<Settings>()(
   persist(
     (set) => ({
       lang: detectLang(),
-      theme: 'system',
+      theme: 'dark',
       skin: 'gold',
       board: 'green',
       pieces: 'staunty',
