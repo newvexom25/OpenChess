@@ -77,10 +77,12 @@ export default function CloneManager() {
       setProgress(p)
     }
     try {
-      const row = await buildClone(opts, sharedEngine(), report, ctrl.signal)
+      const built = await buildClone(opts, sharedEngine(), report, ctrl.signal)
       if (ctrl.signal.aborted) return
+      const previous = opts.id ? await db.clones.get(opts.id) : undefined
+      const row = previous ? { ...built, displayName: previous.displayName, avatarDataUrl: previous.avatarDataUrl } : built
       await db.clones.put(row)
-      toast(t('clone.ready', { name: row.name }), 'success')
+      toast(t('clone.ready', { name: row.displayName || row.name }), 'success')
     } catch (e) {
       if (ctrl.signal.aborted) return
       setError(failure(e, opts))
@@ -271,7 +273,7 @@ function CloneCard({
         <BotAvatar bot={bot} size={48} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-lg font-extrabold">
-            {clone.name} <span className="tabular font-semibold text-fg-3">{clone.elo}</span>
+            {bot.name} <span className="tabular font-semibold text-fg-3">{clone.elo}</span>
           </div>
           <div className="text-sm text-fg-3">
             {t(`clone.sources.${clone.source}`)} · {t(`clone.periods.${clone.period}`)} · {t('clone.games', { count: clone.games })}
