@@ -7,7 +7,6 @@ import { parseGame, chessAnalyst, analyzeGame } from '../review/analyze'
 import { sharedEngine } from '../../engine/engine'
 import { SectionTitle } from '../../ui/kit'
 import { Panel } from '../../ui/kit'
-import type { GameRow } from '../../db/db'
 
 const API_REFRESH_FLOOR_MS = 12 * 60 * 60 * 1000
 const TRACKER_KEY = (user: string) => 'chesscom-tracker:' + user.toLowerCase()
@@ -23,6 +22,7 @@ export function ChessComTracker() {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
+  const busyRef = useRef(false)
 
   const stats = useLiveQuery(async () => {
     if (!username) return null
@@ -55,7 +55,8 @@ export function ChessComTracker() {
   }, [username])
 
   const sync = useCallback(async (deep: boolean, automatic = false) => {
-    if (!username || busy) return
+    if (!username || busyRef.current) return
+    busyRef.current = true
     const controller = new AbortController()
     active.current?.abort()
     active.current = controller
@@ -124,9 +125,10 @@ export function ChessComTracker() {
       else setError((e as Error)?.message || 'Could not read the public Chess.com archive.')
     } finally {
       if (active.current === controller) active.current = null
+      busyRef.current = false
       setBusy(false)
     }
-  }, [username, busy, intervalHours, reviewDepth])
+  }, [username, intervalHours, reviewDepth])
 
   useEffect(() => {
     if (!username) return
