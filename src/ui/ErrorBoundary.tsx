@@ -1,4 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ErrorInfo, type ReactNode, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const RECOVERY_KEY = 'oc-auto-recovery'
 const WINDOW_MS = 90_000
@@ -38,5 +39,19 @@ export class ErrorBoundary extends Component<Props, { error: unknown; key: strin
 }
 
 function RecoveryScreen() {
-  return <div className="mx-auto grid min-h-[40vh] max-w-md place-items-center px-6" role="status"><div className="grid justify-items-center gap-3"><span className="skeleton h-2 w-24 rounded-full" /><button className="btn btn-primary" onClick={() => { sessionStorage.removeItem(RECOVERY_KEY); location.reload() }}>Try again</button></div></div>
+  const { t } = useTranslation()
+  useEffect(() => {
+    const timer = window.setTimeout(() => reloadOnce(), 12_000)
+    const online = () => reloadOnce()
+    window.addEventListener('online', online)
+    return () => { window.clearTimeout(timer); window.removeEventListener('online', online) }
+  }, [])
+  return (
+    <div className="mx-auto grid min-h-[40vh] max-w-md place-items-center px-6" role="status">
+      <div className="grid justify-items-center gap-3">
+        <span className="skeleton h-2 w-24 rounded-full" />
+        <button className="btn btn-primary" onClick={() => { sessionStorage.removeItem(RECOVERY_KEY); location.reload() }}>{t('common.retry')}</button>
+      </div>
+    </div>
+  )
 }
