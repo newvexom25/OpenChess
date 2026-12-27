@@ -619,6 +619,8 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
                   onPick={(i) => switchOverlay({ type: 'pick', index: i })}
                   onStep={stepLine}
                   onReanalyze={reanalyze}
+                  playing={linePlaying}
+                  onPlayback={toggleLinePlayback}
                 />
               )}
               {/* the key-moment arrows belong to the graph, whose dots mark those moments; the move list is its own block */}
