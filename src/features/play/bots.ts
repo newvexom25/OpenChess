@@ -35,6 +35,8 @@ export interface Bot {
   title?: { es: string; en: string }
   /** whose portrait to wear, when not its own */
   avatar?: string
+  /** Optional local portrait URL used by custom clones. */
+  portraitUrl?: string
   /** clone bots: the player they imitate (see clone.ts) */
   clone?: CloneRow
   /** league rivals: who they are and the strength they were met at (see league.ts) */

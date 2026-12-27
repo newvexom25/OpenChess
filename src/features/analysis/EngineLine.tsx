@@ -2,7 +2,7 @@ import { ScoreChip } from '../../board/EvalBar'
 import type { Score } from '../../engine/engine'
 
 /** How many moves of a line are written out before it is opened: the same on every screen that lists lines. */
-export const LINE_MOVES = 8
+export const LINE_MOVES = 20
 
 /**
  * One engine line: its score and its moves in SAN, as a button (Analysis plays its first move,

@@ -30,6 +30,9 @@ export type ThemeChoice = 'system' | 'dark' | 'light'
 export const APP_SKINS = ['gold', 'blue', 'green', 'cream'] as const
 export type AppSkin = (typeof APP_SKINS)[number]
 
+/** Automatic Chess.com public-data refresh choices, from hourly to monthly. */
+export const PROFILE_CHECK_INTERVALS = [1, 2, 3, 4, 6, 8, 12, 24, 48, 168, 336, 720] as const
+
 /** The board colours; each one's squares are set in styles.css under [data-board]. */
 export const BOARD_THEMES = ['green', 'brown', 'blue', 'gray', 'purple', 'blackwhite', 'red', 'premium-black', 'premium-blue', 'premium-green', 'cream'] as const
 export type BoardTheme = (typeof BOARD_THEMES)[number]
@@ -59,6 +62,14 @@ export interface Settings {
   highContrast: boolean
   haptics: boolean
   reviewDepth: number
+  /** Which stored engine principal variation is used for the review walk-through (1 = best). */
+  reviewLine: 1 | 2 | 3
+  /** Seconds between animated engine moves. */
+  reviewPlaybackSeconds: number
+  /** Public Chess.com handle to monitor. */
+  chessComUsername: string
+  /** Automatic check interval, in hours. */
+  profileCheckIntervalHours: number
   assist: AssistSettings
   /** optional personal token: the Lichess opening explorer requires one */
   lichessToken: string
@@ -74,6 +85,7 @@ const CHOICES: Partial<Record<keyof Settings, readonly string[]>> = {
   board: BOARD_THEMES,
   pieces: PIECE_SETS,
   soundSet: SOUND_SETS,
+  profileCheckIntervalHours: PROFILE_CHECK_INTERVALS.map(String),
 }
 
 export const useSettings = create<Settings>()(
@@ -93,6 +105,10 @@ export const useSettings = create<Settings>()(
       highContrast: false,
       haptics: true,
       reviewDepth: 14,
+      reviewLine: 1,
+      reviewPlaybackSeconds: 1,
+      chessComUsername: '',
+      profileCheckIntervalHours: 24,
       assist: { eval: false, threats: false, suggest: false, feedback: true, engine: false },
       lichessToken: '',
       set: (patch) => set(patch),
@@ -125,7 +141,10 @@ export function settingsPatch(raw: unknown, current: Settings): Partial<BackupSe
     const key = k as keyof Settings
     const now = current[key]
     if (key === 'set' || key === 'lichessToken' || !(key in current) || typeof v !== typeof now) continue
-    if (CHOICES[key] && !CHOICES[key].includes(v as string)) continue
+    if (CHOICES[key] && !CHOICES[key].includes(String(v))) continue
+    if (key === 'reviewLine') { patch[key] = Math.max(1, Math.min(3, Math.round(v as number))) as 1 | 2 | 3; continue }
+    if (key === 'reviewPlaybackSeconds') { patch[key] = Math.max(0.5, Math.min(5, v as number)); continue }
+    if (key === 'profileCheckIntervalHours') { patch[key] = Math.max(1, Math.min(720, v as number)); continue }
     if (typeof now === 'object' && now) {
       // nested flags (assist): only known keys of the same type; typeof null is 'object' too
       if (!v) continue

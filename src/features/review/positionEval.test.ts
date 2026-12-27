@@ -12,14 +12,14 @@ const result = (pv: string[]): SearchResult => ({
 describe('positionEval', () => {
   beforeEach(clearEvalCache)
 
-  it('is one search for live feedback and the review: two lines, the time cap and the history', () => {
+  it('is one search for live feedback and the review: three lines, the time cap and the history', () => {
     const history = { startFen: fen, moves: ['e2e4'] }
-    expect(reviewSearchOptions(16, history)).toEqual({ depth: 16, multipv: 2, movetime: 1200, history })
+    expect(reviewSearchOptions(16, history)).toEqual({ depth: 16, multipv: 3, movetime: 1200, history })
   })
 
   it('keeps short PVs and the top line as the score', () => {
     const pos = toPositionEval(fen, result(Array.from({ length: 20 }, () => 'e2e4')))
-    expect(pos.lines[0].pv).toHaveLength(8)
+    expect(pos.lines[0].pv).toHaveLength(20)
     expect(pos.score).toEqual({ cp: 25 })
   })
 

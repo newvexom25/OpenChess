@@ -31,6 +31,7 @@ import { exportBackup, importBackup, signInWithEmail, signInWithGoogle, signOut,
 import { saveTextFile } from '../../ui/files'
 import { fmtDecimal, localDay } from '../../i18n/format'
 import { PieceIcon } from '../../board/PieceIcon'
+import { ChessComTracker } from './ChessComTracker'
 import { addOutcome, emptyWdl, gameOutcome, gameSpeed, outcomeScore, SPEEDS, userAccuracy, wdlGames, type Wdl } from './gameFilter'
 
 /** The one sign for "no figure yet", everywhere on the page. */
@@ -194,6 +195,8 @@ export default function Profile() {
             <Stat label={t('profile.rushBest')} value={data && fmt.int(data.rushBest)} />
           </dl>
         </Panel>
+
+        <ChessComTracker />
 
         <LinkRow
           to="/goals"

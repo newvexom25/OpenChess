@@ -52,6 +52,7 @@ import { bestmoveOf, lineCollector } from './info'
 import { stockfishTakes } from './material'
 import { UciWorker } from './uci'
 import { fenTurn } from '../chess/util'
+import { createEngineWorker, SELECTED_ENGINE_KEY } from './enginePackage'
 
 export { parseInfo } from './info'
 
@@ -66,8 +67,11 @@ export function engineName(fen: string): string {
 const ENGINE_URL = `${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`
 
 export class Engine {
-  private uci = new UciWorker(ENGINE_URL, 'Stockfish')
+  private uci: UciWorker | null = null
   private ready: Promise<void>
+  private initError: Error | null = null
+  private workerCleanup: (() => void) | null = null
+  private destroyed = false
   private queue: Promise<unknown> = Promise.resolve()
   private gen = 0
   private current: { multipv: number; elo?: number; skill?: number } = { multipv: 1 }
@@ -76,29 +80,50 @@ export class Engine {
 
   constructor() {
     this.ready = (async () => {
+      let nnueUrl: string | undefined
+      const selectedId = typeof localStorage === 'undefined' ? null : localStorage.getItem(SELECTED_ENGINE_KEY)
+      if (selectedId) {
+        const { db } = await import('../db/db')
+        const row = await db.engines.get(selectedId)
+        if (row?.script && !this.destroyed) {
+          const pkg = createEngineWorker(row.script, row.assets)
+          this.workerCleanup = pkg.cleanup
+          nnueUrl = pkg.nnueUrl
+          this.uci = new UciWorker(pkg.url, row.name || 'Custom UCI engine')
+          this.current.multipv = 1
+        }
+      }
+      if (this.destroyed) return
+      if (!this.uci) this.uci = new UciWorker(ENGINE_URL, 'Stockfish')
+      const worker = this.uci
+      if (!worker) throw new Error('Engine worker is unavailable.')
       this.send('uci')
-      await this.uci.waitFor((l) => l === 'uciok')
+      await worker.waitFor((l) => l.trim() === 'uciok')
+      if (nnueUrl) this.send('setoption name EvalFile value ' + nnueUrl)
       // phones with little memory get a smaller hash (several engines can be alive at once)
       const lowMemory = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4
       this.send(`setoption name Hash value ${lowMemory ? 16 : 32}`)
       await this.isReady()
     })()
     // callers see the failure through search(); this only keeps it from being reported as unhandled
-    this.ready.catch(() => undefined)
+    this.ready.catch((error: unknown) => {
+      this.initError = error instanceof Error ? error : new Error(String(error))
+    })
   }
 
   /** Set once the worker has crashed or failed to load; every search rejects from then on. */
   get failed(): Error | null {
-    return this.uci.failed
+    return this.initError ?? this.uci?.failed ?? null
   }
 
   private send(cmd: string) {
-    this.uci.post(cmd)
+    this.uci?.post(cmd)
   }
 
   private async isReady() {
+    if (!this.uci) throw this.initError ?? new Error('Engine worker is unavailable.')
     this.send('isready')
-    await this.uci.waitFor((l) => l === 'readyok')
+    await this.uci.waitFor((l) => l.trim() === 'readyok')
   }
 
   /** Clears the hash for a new game; queued so it never lands in the middle of a search. */
@@ -107,6 +132,7 @@ export class Engine {
     const job = this.queue.then(async () => {
       this.crowded?.newGame()
       await this.ready
+      if (this.destroyed) return
       this.send('ucinewgame')
       await this.isReady()
     })
@@ -162,6 +188,7 @@ export class Engine {
     // a newer search may have arrived while waiting for readyok
     if (gen !== this.gen) return NOT_RUN
 
+    if (!this.uci) throw this.initError ?? new Error('Engine worker is unavailable.')
     const found = lineCollector(fenTurn(fen) === 'w', multipv, opts.onInfo)
     // stop() moves the generation on: a bestmove that comes after it answers a stopped search
     const done = this.uci.waitFor(found.take).then((l) => {
@@ -179,7 +206,10 @@ export class Engine {
 
   /** Terminates the worker; anything still waiting on it rejects instead of hanging. */
   destroy() {
-    this.uci.terminate(new Error('Engine destroyed'))
+    this.destroyed = true
+    this.uci?.terminate(new Error('Engine destroyed'))
+    this.workerCleanup?.()
+    this.workerCleanup = null
     this.crowded?.destroy()
   }
 }
@@ -206,6 +236,12 @@ let shared: Engine | null = null
 export function sharedEngine(): Engine {
   shared = healthyEngine(shared)
   return shared
+}
+
+/** Recreates the shared worker after the player changes their selected engine. */
+export function resetSharedEngine() {
+  shared?.destroy()
+  shared = null
 }
 
 export function formatScore(s: Score | undefined): string {

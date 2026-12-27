@@ -7,6 +7,7 @@ import { isBestLike, type MoveReview } from './classify'
 import type { Explanation } from './explain'
 import type { RetryPhase } from './overlay'
 import { qualityText } from './qualityText'
+import { qualityVariation } from './qualityVariations'
 
 /** The viewed move: its quality, why, and the best move or a retry. */
 export function Coach({
@@ -42,7 +43,8 @@ export function Coach({
         )}
       </div>
     )
-  const text = coachSentence(move, retry, move.san, t)
+  if (move.quality === 'book') return null
+  const text = coachSentence(move, retry, move.san, t, i18n.language)
   const whyText = why && !retry ? describeWhy(why, t, i18n.language) : null
   const offerBest = !!move.bestSan && !isBestLike(move.quality)
   return (
@@ -78,12 +80,13 @@ export function Coach({
 }
 
 /** The coach's headline for a move, or the retry prompt; `san` is how the move is written (or spoken). */
-export function coachSentence(move: MoveReview, retry: RetryPhase | null, san: string, t: TFunction): string {
+export function coachSentence(move: MoveReview, retry: RetryPhase | null, san: string, t: TFunction, language = 'en'): string {
   if (retry === 'waiting') return t('review.retryPrompt')
   if (retry === 'checking') return t('puzzles.checking')
   if (retry === 'wrong') return t('review.retryWrong')
   if (retry === 'right') return move.bestSan ? t('review.explain.best', { san: move.bestSan }) : t('review.retryRight')
-  return t(`review.explain.${move.quality}`, { san })
+  if (move.quality === 'book') return ''
+  return language.toLowerCase().startsWith('en') ? qualityVariation(move.quality, move.ply, san) : t(`review.explain.${move.quality}`, { san })
 }
 
 /** The coach's sentence for an explanation, with pieces named as "the knight on c6" in each language. */
