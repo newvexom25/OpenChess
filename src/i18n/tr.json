@@ -714,7 +714,13 @@
       "brown": "Kahverengi",
       "blue": "Mavi",
       "gray": "Gri",
-      "purple": "Mor"
+      "purple": "Mor",
+      "blackwhite": "Siyah beyaz",
+      "red": "Terrakota",
+      "premium-black": "Premium siyah",
+      "premium-blue": "Premium mavi",
+      "premium-green": "Premium yeşil",
+      "cream": "Krem"
     },
     "sound": "Ses",
     "coords": "Koordinatlar",
@@ -742,7 +748,14 @@
     "source": "GitHub'da kaynak kodu",
     "showToken": "Jetonu göster",
     "hideToken": "Jetonu gizle",
-    "backupSub": "Profilinizde verilerinizi bir dosyaya aktarın veya bir yedeği geri yükleyin"
+    "backupSub": "Profilinizde verilerinizi bir dosyaya aktarın veya bir yedeği geri yükleyin",
+    "personalizedTheme": "Kişiselleştirilmiş tema",
+    "skins": {
+      "gold": "Siyah ve altın",
+      "blue": "Mavi",
+      "green": "Yeşil",
+      "cream": "Krem beyazı"
+    }
   },
   "training": {
     "title": "Zayıf noktalarınız",
