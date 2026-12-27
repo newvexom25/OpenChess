@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { ArrowsClockwise, CaretLeft, CaretRight, Eye, Pause, Play } from '@phosphor-icons/react'
 import type { PvLine } from '../../engine/engine'
 import { EngineLine, LINE_MOVES } from '../analysis/EngineLine'
 import { lineSans, type ReviewRules } from './rules'
@@ -16,6 +16,8 @@ export function EngineLines({
   onPick,
   onStep,
   onReanalyze,
+  playing,
+  onPlayback,
 }: {
   /** the rules the game was played by: they write the lines' moves */
   rules: ReviewRules
@@ -30,11 +32,13 @@ export function EngineLines({
   onStep: (d: number) => void
   /** runs the analysis again, which stores the lines */
   onReanalyze: () => void
+  playing: boolean
+  onPlayback: () => void
 }) {
   const { t } = useTranslation()
   // written once per position and pick: a variant's rules play every move on a board of their own.
   // The picked line shows all its moves, the one on the board in bold
-  const shown = useMemo(() => (lines ?? []).slice(0, 2).map((l, i) => lineSans(rules, fen, l.pv, picked === i ? undefined : LINE_MOVES)), [rules, fen, lines, picked])
+  const shown = useMemo(() => (lines ?? []).slice(0, 3).map((l, i) => lineSans(rules, fen, l.pv, picked === i ? undefined : LINE_MOVES)), [rules, fen, lines, picked])
   if (missing)
     return (
       <div className="flex items-center gap-3 border-b border-line px-4 py-2">
@@ -48,7 +52,8 @@ export function EngineLines({
   if (!lines?.length) return null
   return (
     <div className="border-b border-line py-1" role="group" aria-label={t('review.engineLines')}>
-      {lines.slice(0, 2).map((l, i) => {
+      <div className="flex items-center justify-between px-4 py-1 text-xs font-semibold text-fg-3"><span>Engine thoughts · up to 10 moves</span><button className="btn btn-ghost min-h-8 px-2" onClick={onPlayback} aria-pressed={playing}>{playing ? <Pause size={16} weight="bold" /> : <Eye size={16} weight="bold" />}{playing ? 'Pause' : 'Watch line'}</button></div>
+      {lines.slice(0, 3).map((l, i) => {
         const open = picked === i
         const sans = shown[i]
         return (
