@@ -146,6 +146,8 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
   const { t, i18n } = useTranslation()
   const nav = useNavigate()
   const depth = useSettings((s) => s.reviewDepth)
+  const preferredLine = useSettings((s) => s.reviewLine)
+  const playbackSeconds = useSettings((s) => s.reviewPlaybackSeconds)
   const { parsed, rules } = source
   const variant = source.variant?.variant
   const total = parsed.moves.length
@@ -169,6 +171,7 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
   const lineKeys = useRef<((p: number) => boolean) | null>(null)
   // the position a move has just been played into: its piece slides there (the variant board is told; the standard one sees it)
   const [played, setPlayed] = useState<string | null>(null)
+  const [linePlaying, setLinePlaying] = useState(false)
 
   const retryTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // bumped whenever the retry is abandoned, so a pending engine check or reset timer is dropped
@@ -304,6 +307,7 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
 
   const current: MoveReview | undefined = review && at > 0 ? review.moves[at - 1] : undefined
   const positionLines = mode === 'moves' && !variation && !retry ? review?.lines?.[at] : undefined
+  const preferredLineIndex = Math.min(Math.max(0, preferredLine - 1), Math.max(0, (positionLines?.length ?? 1) - 1))
   const pickedLine = lineArrow !== null ? positionLines?.[lineArrow] : undefined
   // played once per line and step, not per render: a variant's rules make a board for every move
   const lineFen = parsed.fens[at]
@@ -312,13 +316,31 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
     [rules, lineFen, pickedLine, lineStep],
   )
   const lineLength = useMemo(() => (pickedLine ? playLine(rules, lineFen, pickedLine.pv, pickedLine.pv.length).played : 0), [rules, lineFen, pickedLine])
-  const stepLine = (d: number) => {
+  const stepLine = useCallback((d: number) => {
     const next = Math.max(0, Math.min(lineLength, lineStep + d))
     if (next === lineStep || !pickedLine) return
     const m = next > lineStep ? playLine(rules, parsed.fens[at], pickedLine.pv, next).last : null
     if (m) playMoveSound(m)
     setPlayed(m?.fen ?? null)
     dispatch({ type: 'step', step: next })
+  }, [lineLength, lineStep, pickedLine, rules, at, parsed.fens, playMoveSound])
+  useEffect(() => {
+    setLinePlaying(false)
+  }, [at, mode])
+  useEffect(() => {
+    if (!linePlaying || !pickedLine) return
+    const maxStep = Math.min(10, lineLength)
+    if (lineStep >= maxStep) { setLinePlaying(false); return }
+    const timer = window.setTimeout(() => stepLine(1), playbackSeconds * 1000)
+    return () => window.clearTimeout(timer)
+  }, [linePlaying, pickedLine, lineLength, lineStep, playbackSeconds, stepLine])
+  const toggleLinePlayback = () => {
+    if (linePlaying) { setLinePlaying(false); return }
+    if (!positionLines?.length) return
+    const index = preferredLineIndex
+    dispatch({ type: 'clear' })
+    switchOverlay({ type: 'pick', index })
+    setLinePlaying(true)
   }
   lineKeys.current = pickedLine
     ? (p) => {
@@ -459,7 +481,7 @@ function ReviewScreen({ row, source }: { row: GameRow; source: ReviewSource }) {
     ? ''
     : current
       ? [
-          `${moveNumberLabel(at, parsed.startFen, '...')} ${coachSentence(current, retry, spokenSan(current.san, t, spokenPiece), t)}`,
+          `${moveNumberLabel(at, parsed.startFen, '...')} ${coachSentence(current, retry, spokenSan(current.san, t, spokenPiece), t, i18n.language)}`,
           why && !retry ? describeWhy(why, t, i18n.language) : '',
         ]
           .filter(Boolean)
