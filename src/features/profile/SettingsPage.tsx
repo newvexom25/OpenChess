@@ -185,7 +185,7 @@ export default function SettingsPage() {
             <label className="mt-3 block text-sm font-semibold" htmlFor="profile-refresh">Automatic progress check <span className="font-normal text-fg-3">({s.profileCheckIntervalHours >= 720 ? 'Monthly' : s.profileCheckIntervalHours >= 168 ? 'Weekly' : s.profileCheckIntervalHours >= 24 ? Math.round(s.profileCheckIntervalHours / 24) + ' day(s)' : 'Every ' + s.profileCheckIntervalHours + ' hour(s)'})</span></label>
             <input id="profile-refresh" type="range" min={0} max={PROFILE_CHECK_INTERVALS.length - 1} step={1} value={Math.max(0, PROFILE_CHECK_INTERVALS.indexOf(s.profileCheckIntervalHours as (typeof PROFILE_CHECK_INTERVALS)[number]))} onChange={(e) => s.set({ profileCheckIntervalHours: PROFILE_CHECK_INTERVALS[Number(e.target.value)] })} className="mt-2 w-full accent-[var(--accent)]" />
             <div className="flex justify-between text-[11px] text-fg-3"><span>Hourly</span><span>Monthly</span></div>
-            <p className="mt-1 text-xs text-fg-3">Checks run while the app is open. Chess.com may cache public archive data for up to 12 hours.</p>
+            <p className="mt-1 text-xs text-fg-3">Automatic checks run while Profile is open. Chess.com may cache public archive data for up to 12 hours.</p>
           </div>
           <div>
             <label htmlFor="lichess-token" className="font-semibold">
