@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowsClockwise, Trash, UsersThree } from '@phosphor-icons/react'
-import { ConfirmSheet, EmptyState, ErrorNotice, PageHeader, Panel, Segmented, SectionTitle, toast, useOnline } from '../../ui/kit'
+import { ConfirmSheet, EmptyState, ErrorNotice, PageHeader, Panel, Segmented, SectionTitle, Sheet, toast, useOnline } from '../../ui/kit'
 import { useUrlState } from '../../ui/useUrlState'
 import { db, type CloneRow } from '../../db/db'
 import { sharedEngine } from '../../engine/engine'
@@ -33,6 +33,9 @@ export default function CloneManager() {
   /** what failed; `retry` repeats the build that failed */
   const [error, setError] = useState<{ text: string; retry?: () => void } | null>(null)
   const [removing, setRemoving] = useState<CloneRow | null>(null)
+  const [editing, setEditing] = useState<CloneRow | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editAvatar, setEditAvatar] = useState('')
   const abort = useRef<AbortController | null>(null)
   /** how far the build had got, so a failure is blamed on the right step */
   const step = useRef<BuildProgress['step']>('download')
@@ -196,6 +199,7 @@ export default function CloneManager() {
                   onPlay={(to) => guard(`clone-${c.id}`, () => nav(to))}
                   onUpdate={() => void run({ source: c.source, username: c.username, period: c.period, name: c.name, id: c.id })}
                   onDelete={() => setRemoving(c)}
+                  onCustomize={() => { setEditing(c); setEditName(c.displayName ?? c.name); setEditAvatar(c.avatarDataUrl ?? '') }}
                 />
               ))}
             </div>
@@ -203,6 +207,24 @@ export default function CloneManager() {
         </section>
       </div>
       {replaceSheet}
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title="Customize clone">
+        <div className="grid gap-3 p-4">
+          <label className="text-sm font-semibold">Display name
+            <input className="field mt-1" value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={48} />
+          </label>
+          <label className="text-sm font-semibold">Portrait image
+            <input className="field mt-1" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) void fileToDataUrl(file).then(setEditAvatar).catch(() => toast('Could not read that image.', 'error'))
+            }} />
+          </label>
+          {editAvatar && <div className="flex items-center gap-3"><img src={editAvatar} alt="Clone portrait preview" className="h-16 w-16 rounded-xl object-cover" /><button className="btn btn-ghost" onClick={() => setEditAvatar('')}>Remove image</button></div>}
+          <button className="btn btn-primary" disabled={!editName.trim()} onClick={() => {
+            if (editing) void db.clones.update(editing.id, { displayName: editName.trim(), avatarDataUrl: editAvatar || undefined })
+            setEditing(null)
+          }}>Save customization</button>
+        </div>
+      </Sheet>
       <ConfirmSheet
         open={!!removing}
         title={t('clone.deleteTitle')}
@@ -225,6 +247,7 @@ function CloneCard({
   onPlay,
   onUpdate,
   onDelete,
+  onCustomize,
 }: {
   clone: CloneRow
   busy: boolean
@@ -233,6 +256,7 @@ function CloneCard({
   onPlay: (to: string) => void
   onUpdate: () => void
   onDelete: () => void
+  onCustomize: () => void
 }) {
   const { t } = useTranslation()
   const bot = cloneBot(clone, '')
@@ -270,6 +294,7 @@ function CloneCard({
         <button className="btn" onClick={onUpdate} disabled={busy}>
           <ArrowsClockwise size={18} weight="bold" /> {t('clone.update')}
         </button>
+        <button className="btn" onClick={onCustomize}>Customize</button>
         <button className="btn btn-ghost ml-auto" onClick={onDelete} aria-label={t('common.delete')}>
           <Trash size={18} weight="bold" />
         </button>
@@ -285,4 +310,14 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dd className="min-w-0 font-semibold">{value}</dd>
     </div>
   )
+}
+
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
 }
