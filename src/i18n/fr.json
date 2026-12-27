@@ -714,7 +714,13 @@
       "brown": "Marron",
       "blue": "Bleu",
       "gray": "Gris",
-      "purple": "Violet"
+      "purple": "Violet",
+      "blackwhite": "Noir et blanc",
+      "red": "Terre cuite",
+      "premium-black": "Noir premium",
+      "premium-blue": "Bleu premium",
+      "premium-green": "Vert premium",
+      "cream": "Crème"
     },
     "sound": "Son",
     "coords": "Coordonnées",
@@ -742,7 +748,14 @@
     "source": "Code source sur GitHub",
     "showToken": "Afficher le jeton",
     "hideToken": "Masquer le jeton",
-    "backupSub": "Exporte tes données dans un fichier ou restaure une sauvegarde, sur ton profil"
+    "backupSub": "Exporte tes données dans un fichier ou restaure une sauvegarde, sur ton profil",
+    "personalizedTheme": "Thème personnalisé",
+    "skins": {
+      "gold": "Noir et or",
+      "blue": "Bleu",
+      "green": "Vert",
+      "cream": "Blanc crème"
+    }
   },
   "training": {
     "title": "Vos points faibles",
