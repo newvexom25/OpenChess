@@ -714,7 +714,13 @@
       "brown": "Marrom",
       "blue": "Azul",
       "gray": "Cinza",
-      "purple": "Roxo"
+      "purple": "Roxo",
+      "blackwhite": "Preto e branco",
+      "red": "Terracota",
+      "premium-black": "Preto premium",
+      "premium-blue": "Azul premium",
+      "premium-green": "Verde premium",
+      "cream": "Creme"
     },
     "sound": "Som",
     "coords": "Coordenadas",
@@ -742,7 +748,14 @@
     "source": "Código-fonte no GitHub",
     "showToken": "Mostrar token",
     "hideToken": "Ocultar token",
-    "backupSub": "Exporte seus dados para um arquivo ou restaure um backup no seu perfil"
+    "backupSub": "Exporte seus dados para um arquivo ou restaure um backup no seu perfil",
+    "personalizedTheme": "Tema personalizado",
+    "skins": {
+      "gold": "Preto e dourado",
+      "blue": "Azul",
+      "green": "Verde",
+      "cream": "Branco creme"
+    }
   },
   "training": {
     "title": "Seus pontos fracos",
