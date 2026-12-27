@@ -8,8 +8,8 @@ import type { PositionEval } from './classify'
 
 /** Depth is the target; the time cap keeps a long game on a slow phone from taking minutes. */
 export const REVIEW_MOVETIME = 1200
-/** Two lines: the second is what tells a "great" move apart. */
-const MULTIPV = 2
+/** Three lines: the second and third lines help compare alternative engine plans. */
+const MULTIPV = 3
 /** Short PVs are all the review keeps; they also keep the cache small. */
 export const PV_KEEP = 8
 const CACHE_MAX = 3000
