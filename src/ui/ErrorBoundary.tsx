@@ -1,20 +1,20 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ErrorInfo, type ReactNode, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const RELOADED = 'oc-chunk-reload'
-const RELOAD_EVERY_MS = 5 * 60 * 1000
+const RECOVERY_KEY = 'oc-auto-recovery'
+const WINDOW_MS = 90_000
+const MAX_RELOADS = 3
 
-/**
- * After a deploy the old hashed chunks are gone, so a lazy screen fails to load. One reload picks up the
- * new version; the session flag stops a loop when the failure is something else (offline, a real bug).
- */
+/** Reloads after chunk or render failures, with a bounded retry window to avoid crash loops. */
 export function reloadOnce(): boolean {
   try {
-    // offline the chunk is missing for good: show the error screen instead of reloading into it
     if (!navigator.onLine) return false
-    // at most one reload every few minutes, so a chunk that keeps failing can't loop
-    if (Date.now() - Number(sessionStorage.getItem(RELOADED) ?? 0) < RELOAD_EVERY_MS) return false
-    sessionStorage.setItem(RELOADED, String(Date.now()))
+    const now = Date.now()
+    const raw = sessionStorage.getItem(RECOVERY_KEY)
+    const saved = raw ? JSON.parse(raw) as { started: number; count: number } : null
+    const state = saved && now - saved.started < WINDOW_MS ? saved : { started: now, count: 0 }
+    if (state.count >= MAX_RELOADS) return false
+    sessionStorage.setItem(RECOVERY_KEY, JSON.stringify({ started: state.started, count: state.count + 1 }))
   } catch {
     return false
   }
@@ -22,44 +22,36 @@ export function reloadOnce(): boolean {
   return true
 }
 
-const isChunkError = (e: unknown) =>
-  e instanceof Error && /dynamically imported module|Importing a module script failed|Unable to preload|Loading chunk/i.test(e.message)
-
 type Props = { children: ReactNode; resetKey: string }
 
-/** Keeps a crash in one screen from blanking the whole app; navigating elsewhere (resetKey) clears it. */
+/** Keeps an isolated screen crash from blanking the app and attempts recovery automatically. */
 export class ErrorBoundary extends Component<Props, { error: unknown; key: string }> {
   state = { error: null as unknown, key: this.props.resetKey }
-
-  static getDerivedStateFromError(error: unknown) {
-    return { error }
-  }
-
+  static getDerivedStateFromError(error: unknown) { return { error } }
   static getDerivedStateFromProps(props: Props, state: { key: string }) {
     return props.resetKey === state.key ? null : { error: null, key: props.resetKey }
   }
-
   componentDidCatch(error: unknown, info: ErrorInfo) {
-    if (isChunkError(error) && reloadOnce()) return
     console.error(error, info.componentStack)
+    reloadOnce()
   }
-
-  render() {
-    return this.state.error ? <ErrorScreen /> : this.props.children
-  }
+  render() { return this.state.error ? <RecoveryScreen /> : this.props.children }
 }
 
-function ErrorScreen() {
+function RecoveryScreen() {
   const { t } = useTranslation()
+  useEffect(() => {
+    const timer = window.setTimeout(() => reloadOnce(), 12_000)
+    const online = () => reloadOnce()
+    window.addEventListener('online', online)
+    return () => { window.clearTimeout(timer); window.removeEventListener('online', online) }
+  }, [])
   return (
-    <div role="alert" className="mx-auto grid max-w-md justify-items-center gap-3 px-6 py-16 text-center">
-      <h1 tabIndex={-1} className="text-xl font-extrabold tracking-tight">
-        {t('common.errorTitle')}
-      </h1>
-      <p className="text-base text-fg-2">{t('common.errorBody')}</p>
-      <button className="btn btn-primary mt-2" onClick={() => location.reload()}>
-        {t('common.reload')}
-      </button>
+    <div className="mx-auto grid min-h-[40vh] max-w-md place-items-center px-6" role="status">
+      <div className="grid justify-items-center gap-3">
+        <span className="skeleton h-2 w-24 rounded-full" />
+        <button className="btn btn-primary" onClick={() => { sessionStorage.removeItem(RECOVERY_KEY); location.reload() }}>{t('common.retry')}</button>
+      </div>
     </div>
   )
 }

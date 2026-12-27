@@ -140,13 +140,30 @@
   --text-3: #55524e;
 }
 
-/* Board themes (BOARD_THEMES in settings.ts). Any element may carry data-board, e.g. a swatch in Settings;
-   green is also the default. */
+/* Coordinated app skins; the base light/dark choice remains independently selectable. */
+:root[data-skin='gold'] { --accent: #98763a; --accent-hi: #b18c4c; --accent-lo: #654c24; --accent-mark: #b18c4c; }
+:root[data-skin='blue'] { --accent: #3577b8; --accent-hi: #4c91d3; --accent-lo: #245783; --accent-mark: #4c91d3; }
+:root[data-skin='green'] { --accent: #53893b; --accent-hi: #689e4e; --accent-lo: #3a6229; --accent-mark: #689e4e; }
+:root[data-skin='cream'] { color-scheme: light; --bg: #eee8dc; --bg-rail: #f7f2e8; --panel: #f8f4eb; --panel-2: #eee8dc; --raise: #e5dccb; --raise-2: #d9ceb9; --line: #d8cebd; --line-strong: #81745f; --text: #28251f; --text-2: #514a3e; --text-3: #746b5d; --accent: #76552e; --accent-hi: #8a6840; --accent-lo: #543b1e; --accent-mark: #76552e; }
+:root[data-skin='cream'][data-theme='dark'] { color-scheme: light; }
+/* Preserve the high-contrast setting when a personalized accent is selected. */
+:root[data-contrast='high'][data-skin='gold'] { --accent: #76591f; --accent-hi: #856323; --accent-lo: #513d18; }
+:root[data-contrast='high'][data-skin='blue'] { --accent: #245783; --accent-hi: #28639a; --accent-lo: #193f60; }
+:root[data-contrast='high'][data-skin='green'] { --accent: #3d6b1f; --accent-hi: #4e8228; --accent-lo: #2b4c17; }
+:root[data-contrast='high'][data-skin='cream'] { --accent: #604626; --accent-hi: #76552e; --accent-lo: #48331c; --text-3: #55524e; }
+
+/* Board themes (BOARD_THEMES in settings.ts). */
 :root, [data-board='green'] { --sq-light: #ebecd0; --sq-dark: #739552; }
 [data-board='brown'] { --sq-light: #f0d9b5; --sq-dark: #b58863; }
 [data-board='blue'] { --sq-light: #dee3e6; --sq-dark: #8ca2ad; }
 [data-board='gray'] { --sq-light: #d9d9d9; --sq-dark: #a1a1a1; }
 [data-board='purple'] { --sq-light: #e8e1ef; --sq-dark: #9a7fb3; }
+[data-board='blackwhite'] { --sq-light: #f5f5f5; --sq-dark: #343434; }
+[data-board='red'] { --sq-light: #f2d6c8; --sq-dark: #b96f58; }
+[data-board='premium-black'] { --sq-light: #d6d1c7; --sq-dark: #34343a; }
+[data-board='premium-blue'] { --sq-light: #dce9f5; --sq-dark: #416b91; }
+[data-board='premium-green'] { --sq-light: #e3ecd9; --sq-dark: #527858; }
+[data-board='cream'] { --sq-light: #f3e8d4; --sq-dark: #c5a77d; }
 
 @theme inline {
   --color-bg: var(--bg);

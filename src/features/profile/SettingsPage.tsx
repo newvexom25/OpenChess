@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DownloadSimple, Eye, EyeSlash } from '@phosphor-icons/react'
 import { LinkRow, PageHeader, Panel, Segmented, Toggle } from '../../ui/kit'
-import { useSettings, BOARD_THEMES, PIECE_SETS, SOUND_SETS, LANGS, LANG_NAMES } from '../../settings'
+import { useSettings, APP_SKINS, BOARD_THEMES, PIECE_SETS, SOUND_SETS, LANGS, LANG_NAMES } from '../../settings'
 import { play, preloadSounds } from '../../chess/sounds'
 import { REPO_URL } from '../../ui/links'
 
@@ -51,8 +51,27 @@ export default function SettingsPage() {
             />
           </div>
           <div>
+            <div className="mb-1.5 text-sm font-bold text-fg-3">{t('settings.personalizedTheme')}</div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {APP_SKINS.map((skin) => (
+                <button
+                  key={skin}
+                  onClick={() => s.set(skin === 'cream' ? { skin, theme: 'light', board: 'cream' } : { skin, theme: 'dark' })}
+                  aria-pressed={s.skin === skin}
+                  className={`flex min-h-14 items-center gap-2 rounded-lg border border-line p-2 text-sm font-bold transition-transform active:scale-[0.98] ${s.skin === skin ? 'ring-2 ring-accent' : 'bg-panel-2'}`}
+                >
+                  <span
+                    className="h-7 w-7 shrink-0 rounded-full border border-black/15"
+                    style={{ background: skin === 'gold' ? 'linear-gradient(135deg,#242321 50%,#c5a15b 50%)' : skin === 'blue' ? 'linear-gradient(135deg,#202936 50%,#5598dc 50%)' : skin === 'green' ? 'linear-gradient(135deg,#202820 50%,#70a85a 50%)' : 'linear-gradient(135deg,#f8f4eb 50%,#c5a77d 50%)' }}
+                  />
+                  {t(`settings.skins.${skin}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <div className="mb-1.5 text-sm font-bold text-fg-3">{t('settings.board')}</div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
               {BOARD_THEMES.map((b) => (
                 // data-board gives the swatch that theme's square colours, the same ones the board uses
                 <button

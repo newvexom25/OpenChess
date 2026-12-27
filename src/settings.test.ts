@@ -31,6 +31,8 @@ describe('saved settings on load', () => {
     const merged = mergeSettings({ assist: { eval: true }, board: 'brown' }, defaults)
     expect(merged.assist).toEqual({ ...defaults.assist, eval: true })
     expect(merged.board).toBe('brown')
+    expect(mergeSettings({ skin: 'cream', board: 'premium-blue' }, defaults).skin).toBe('cream')
+    expect(mergeSettings({ skin: 'unknown' }, defaults).skin).toBe(defaults.skin)
   })
 
   it('drops values this version does not know, keeping the token and the setter', () => {
@@ -54,8 +56,9 @@ describe('saved settings on load', () => {
     expect(mergeSettings({ assist: null, board: 'blue' }, defaults)).toEqual({ ...defaults, board: 'blue' })
   })
 
-  it('new users follow the system theme', () => {
-    expect(defaults.theme).toBe('system')
+  it('new users start with the black-and-gold appearance and can still choose a light theme', () => {
+    expect(defaults.theme).toBe('dark')
+    expect(defaults.skin).toBe('gold')
     expect(mergeSettings({ theme: 'light' }, defaults).theme).toBe('light')
   })
 })

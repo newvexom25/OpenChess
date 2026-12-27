@@ -714,7 +714,13 @@
       "brown": "Marrone",
       "blue": "Blu",
       "gray": "Grigio",
-      "purple": "Viola"
+      "purple": "Viola",
+      "blackwhite": "Bianco e nero",
+      "red": "Terracotta",
+      "premium-black": "Nero premium",
+      "premium-blue": "Blu premium",
+      "premium-green": "Verde premium",
+      "cream": "Crema"
     },
     "sound": "Suono",
     "coords": "Coordinate",
@@ -742,7 +748,14 @@
     "source": "Codice sorgente su GitHub",
     "showToken": "Mostra token",
     "hideToken": "Nascondi token",
-    "backupSub": "Esporta i tuoi dati in un file o ripristina un backup, nel tuo profilo"
+    "backupSub": "Esporta i tuoi dati in un file o ripristina un backup, nel tuo profilo",
+    "personalizedTheme": "Tema personalizzato",
+    "skins": {
+      "gold": "Nero e oro",
+      "blue": "Blu",
+      "green": "Verde",
+      "cream": "Bianco crema"
+    }
   },
   "training": {
     "title": "I tuoi punti deboli",

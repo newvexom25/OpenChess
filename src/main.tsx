@@ -15,7 +15,8 @@ applyInitialDocumentSettings()
 
 // a lazy screen whose chunk vanished with a new deploy: reload once onto the new version
 window.addEventListener('vite:preloadError', (e) => {
-  if (reloadOnce()) e.preventDefault()
+  e.preventDefault()
+  reloadOnce()
 })
 
 if (Capacitor.isNativePlatform()) {

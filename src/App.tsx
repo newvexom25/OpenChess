@@ -48,10 +48,11 @@ function SharedGame() {
 export function App() {
   const theme = useResolvedTheme()
   const board = useSettings((s) => s.board)
+  const skin = useSettings((s) => s.skin)
   const lang = useSettings((s) => s.lang)
   const pieces = useSettings((s) => s.pieces)
   const highContrast = useSettings((s) => s.highContrast)
-  useEffect(() => applyDocumentSettings({ theme, board, lang, pieces, highContrast }), [theme, board, lang, pieces, highContrast])
+  useEffect(() => applyDocumentSettings({ theme, skin, board, lang, pieces, highContrast }), [theme, skin, board, lang, pieces, highContrast])
   useEffect(() => startSync(), [])
   useEffect(() => requestPersistentStorage(), [])
   const soundSet = useSettings((s) => s.soundSet)

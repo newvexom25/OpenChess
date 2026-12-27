@@ -714,7 +714,13 @@
       "brown": "ブラウン",
       "blue": "ブルー",
       "gray": "グレー",
-      "purple": "パープル"
+      "purple": "パープル",
+      "blackwhite": "白黒",
+      "red": "テラコッタ",
+      "premium-black": "プレミアムブラック",
+      "premium-blue": "プレミアムブルー",
+      "premium-green": "プレミアムグリーン",
+      "cream": "クリーム"
     },
     "sound": "サウンド",
     "coords": "座標",
@@ -742,7 +748,14 @@
     "source": "GitHub のソースコード",
     "showToken": "トークンを表示",
     "hideToken": "トークンを隠す",
-    "backupSub": "プロフィールで、データをファイルに書き出したりバックアップを復元したりできます"
+    "backupSub": "プロフィールで、データをファイルに書き出したりバックアップを復元したりできます",
+    "personalizedTheme": "カスタムテーマ",
+    "skins": {
+      "gold": "ブラック＆ゴールド",
+      "blue": "ブルー",
+      "green": "グリーン",
+      "cream": "クリームホワイト"
+    }
   },
   "training": {
     "title": "あなたの弱点",

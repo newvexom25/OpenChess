@@ -714,7 +714,13 @@
       "brown": "Marrón",
       "blue": "Azul",
       "gray": "Gris",
-      "purple": "Morado"
+      "purple": "Morado",
+      "blackwhite": "Blanco y negro",
+      "red": "Terracota",
+      "premium-black": "Negro prémium",
+      "premium-blue": "Azul prémium",
+      "premium-green": "Verde prémium",
+      "cream": "Crema"
     },
     "sound": "Sonido",
     "coords": "Coordenadas",
@@ -742,7 +748,14 @@
     "source": "Código fuente en GitHub",
     "showToken": "Mostrar token",
     "hideToken": "Ocultar token",
-    "backupSub": "Exporta tus datos a un archivo o restaura una copia, en tu perfil"
+    "backupSub": "Exporta tus datos a un archivo o restaura una copia, en tu perfil",
+    "personalizedTheme": "Tema personalizado",
+    "skins": {
+      "gold": "Negro y dorado",
+      "blue": "Azul",
+      "green": "Verde",
+      "cream": "Blanco crema"
+    }
   },
   "training": {
     "title": "Tu talón de Aquiles",
