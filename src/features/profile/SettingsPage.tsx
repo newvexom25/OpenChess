@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DownloadSimple, Eye, EyeSlash } from '@phosphor-icons/react'
 import { LinkRow, PageHeader, Panel, Segmented, Toggle } from '../../ui/kit'
-import { useSettings, APP_SKINS, BOARD_THEMES, PIECE_SETS, SOUND_SETS, LANGS, LANG_NAMES } from '../../settings'
+import { useSettings, APP_SKINS, BOARD_THEMES, PIECE_SETS, SOUND_SETS, LANGS, LANG_NAMES, PROFILE_CHECK_INTERVALS } from '../../settings'
 import { play, preloadSounds } from '../../chess/sounds'
 import { REPO_URL } from '../../ui/links'
 
@@ -165,6 +165,26 @@ export default function SettingsPage() {
               className="mt-2 w-full accent-[var(--accent)]"
             />
             <p className="text-sm text-fg-3">{t('settings.reviewDepthHelp')}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="min-w-0 text-sm font-semibold">
+              <span className="flex items-center justify-between">Engine line for review <span className="tabular text-fg-2">#{s.reviewLine}</span></span>
+              <input aria-label="Engine line for review" type="range" min={1} max={3} step={1} value={s.reviewLine} onChange={(e) => s.set({ reviewLine: Number(e.target.value) as 1 | 2 | 3 })} className="mt-2 w-full accent-[var(--accent)]" />
+              <span className="text-xs font-normal text-fg-3">1 = strongest line; 2 or 3 = alternative engine ideas.</span>
+            </label>
+            <label className="min-w-0 text-sm font-semibold">
+              <span className="flex items-center justify-between">Move animation gap <span className="tabular text-fg-2">{s.reviewPlaybackSeconds.toFixed(1)} s</span></span>
+              <input aria-label="Move animation gap" type="range" min={0.5} max={5} step={0.5} value={s.reviewPlaybackSeconds} onChange={(e) => s.set({ reviewPlaybackSeconds: Number(e.target.value) })} className="mt-2 w-full accent-[var(--accent)]" />
+              <span className="text-xs font-normal text-fg-3">Pause between each move in the engine's explanation.</span>
+            </label>
+          </div>
+          <div className="border-t border-line pt-4">
+            <label htmlFor="chesscom-user" className="text-sm font-semibold">Chess.com public profile</label>
+            <input id="chesscom-user" className="field mt-1" value={s.chessComUsername} onChange={(e) => s.set({ chessComUsername: e.target.value.trim() })} placeholder="Chess.com username" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <label className="mt-3 block text-sm font-semibold" htmlFor="profile-refresh">Automatic progress check <span className="font-normal text-fg-3">({s.profileCheckIntervalHours >= 720 ? 'Monthly' : s.profileCheckIntervalHours >= 168 ? 'Weekly' : s.profileCheckIntervalHours >= 24 ? Math.round(s.profileCheckIntervalHours / 24) + ' day(s)' : 'Every ' + s.profileCheckIntervalHours + ' hour(s)'})</span></label>
+            <input id="profile-refresh" type="range" min={0} max={PROFILE_CHECK_INTERVALS.length - 1} step={1} value={Math.max(0, PROFILE_CHECK_INTERVALS.indexOf(s.profileCheckIntervalHours as (typeof PROFILE_CHECK_INTERVALS)[number]))} onChange={(e) => s.set({ profileCheckIntervalHours: PROFILE_CHECK_INTERVALS[Number(e.target.value)] })} className="mt-2 w-full accent-[var(--accent)]" />
+            <div className="flex justify-between text-[11px] text-fg-3"><span>Hourly</span><span>Monthly</span></div>
+            <p className="mt-1 text-xs text-fg-3">Checks run while the app is open. Chess.com may cache public archive data for up to 12 hours.</p>
           </div>
           <div>
             <label htmlFor="lichess-token" className="font-semibold">
