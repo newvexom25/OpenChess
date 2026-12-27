@@ -714,7 +714,13 @@
       "brown": "棕色",
       "blue": "蓝色",
       "gray": "灰色",
-      "purple": "紫色"
+      "purple": "紫色",
+      "blackwhite": "黑白",
+      "red": "陶土红",
+      "premium-black": "高级黑",
+      "premium-blue": "高级蓝",
+      "premium-green": "高级绿",
+      "cream": "奶油色"
     },
     "sound": "声音",
     "coords": "坐标",
@@ -742,7 +748,14 @@
     "source": "GitHub 上的源代码",
     "showToken": "显示令牌",
     "hideToken": "隐藏令牌",
-    "backupSub": "在个人资料页将数据导出为文件，或恢复备份"
+    "backupSub": "在个人资料页将数据导出为文件，或恢复备份",
+    "personalizedTheme": "个性化主题",
+    "skins": {
+      "gold": "黑金",
+      "blue": "蓝色",
+      "green": "绿色",
+      "cream": "奶油白"
+    }
   },
   "training": {
     "title": "你的薄弱环节",
