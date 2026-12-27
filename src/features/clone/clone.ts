@@ -274,7 +274,8 @@ export function cloneHue(username: string): number {
 export function cloneBot(clone: CloneRow, bio: string): Bot {
   return {
     id: `clone-${clone.id}`,
-    name: clone.name,
+    name: clone.displayName?.trim() || clone.name,
+    portraitUrl: clone.avatarDataUrl,
     elo: clone.elo,
     group: 'clone',
     hue: cloneHue(clone.username),
