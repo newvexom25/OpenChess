@@ -198,11 +198,7 @@ body { background-color: var(--bg); background-image: var(--page-glow); backgrou
 :root[data-contrast='high'][data-skin='blue'] { --accent: #245783; --accent-hi: #28639a; --accent-lo: #193f60; }
 :root[data-contrast='high'][data-skin='green'] { --accent: #3d6b1f; --accent-hi: #4e8228; --accent-lo: #2b4c17; }
 :root[data-contrast='high'][data-skin='cream'] { --accent: #604626; --accent-hi: #76552e; --accent-lo: #48331c; --text-3: #55524e; }
-/* Preserve the high-contrast setting when a personalized accent is selected. */
-:root[data-contrast='high'][data-skin='gold'] { --accent: #76591f; --accent-hi: #856323; --accent-lo: #513d18; }
-:root[data-contrast='high'][data-skin='blue'] { --accent: #245783; --accent-hi: #28639a; --accent-lo: #193f60; }
-:root[data-contrast='high'][data-skin='green'] { --accent: #3d6b1f; --accent-hi: #4e8228; --accent-lo: #2b4c17; }
-:root[data-contrast='high'][data-skin='cream'] { --accent: #604626; --accent-hi: #76552e; --accent-lo: #48331c; --text-3: #55524e; }
+
 
 /* Board themes (BOARD_THEMES in settings.ts). */
 :root, [data-board='green'] { --sq-light: #ebecd0; --sq-dark: #739552; }
