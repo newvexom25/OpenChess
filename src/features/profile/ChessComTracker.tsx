@@ -8,6 +8,7 @@ import { sharedEngine } from '../../engine/engine'
 import { SectionTitle } from '../../ui/kit'
 import { Panel } from '../../ui/kit'
 import { ProfileAccountPanel } from './ProfileAccountPanel'
+import { RatingChart } from './RatingChart'
 
 const API_REFRESH_FLOOR_MS = 12 * 60 * 60 * 1000
 const TRACKER_KEY = (user: string) => 'chesscom-tracker:' + user.toLowerCase()
@@ -27,6 +28,7 @@ export function ChessComTracker() {
   const username = useSettings((s) => s.chessComUsername.trim())
   const intervalHours = useSettings((s) => s.profileCheckIntervalHours)
   const reviewDepth = useSettings((s) => s.reviewDepth)
+  const lang = useSettings((s) => s.lang)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [status, setStatus] = useState('')
@@ -78,6 +80,7 @@ export function ChessComTracker() {
       accuracy: reviewed.length ? accuracy / reviewed.length : null,
       errors,
       latest: reviewed[0]?.date,
+      history: reviewed.slice().reverse().flatMap((game) => game.review && game.userColor ? [{ date: game.date, rating: Math.round(game.review.accuracy[game.userColor === 'w' ? 'white' : 'black']) }] : []),
     }
   }, [username])
 
@@ -211,6 +214,15 @@ export function ChessComTracker() {
           <Stat label="Blunders" value={String(stats.errors.blunder)} sub={stats.errors.mistake + ' mistakes · ' + stats.errors.inaccuracy + ' inaccuracies'} />
         </div>
       ) : <p className="text-sm text-fg-3">Loading your local review statistics…</p>}
+      {stats && stats.history.length > 1 && (
+        <div className="rounded-2xl border border-line bg-panel-2/70 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <strong className="text-sm">Game accuracy progression</strong>
+            <span className="text-xs text-fg-3">Reviewed games · oldest to newest</span>
+          </div>
+          <RatingChart points={stats.history} lang={lang} label="Game accuracy (%)" height={210} />
+        </div>
+      )}
       {busy && (
         <div className="grid gap-1">
           <div className="flex justify-between text-xs text-fg-3"><span>{status || 'Reviewing games…'}</span><span>{progress.done}/{progress.total}</span></div>
