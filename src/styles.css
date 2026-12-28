@@ -193,6 +193,9 @@ body { background-color: var(--bg); background-image: var(--page-glow); backgrou
 :root[data-skin] .btn { border-radius: calc(var(--radius) * .8); transition: transform .18s var(--ease-out), background-color .18s ease, box-shadow .18s ease; }
 :root[data-skin] .btn-primary { box-shadow: 0 4px 0 color-mix(in oklch, var(--accent-lo) 85%, black), 0 8px 22px color-mix(in oklch, var(--accent) 22%, transparent); }
 :root[data-skin] .field { border-radius: calc(var(--radius) * .72); background: color-mix(in oklch, var(--panel-2) 82%, transparent); }
+:root[data-skin] select.field { color: var(--text); background-color: var(--panel-2); border-color: var(--line); }
+:root[data-skin] select.field option { color: var(--text); background: var(--panel); }
+:root[data-skin] input::placeholder, :root[data-skin] textarea::placeholder { color: var(--text-3); opacity: .82; }
 :root[data-skin] .board-layout .bl-side { border-radius: var(--radius-lg); }
 /* Preserve the high-contrast setting when a personalized accent is selected. */
 :root[data-contrast='high'][data-skin='gold'] { --accent: #76591f; --accent-hi: #856323; --accent-lo: #513d18; }
