@@ -221,7 +221,7 @@ export default function CloneManager() {
             }} />
           </label>
           {editAvatar && <div className="flex items-center gap-3"><img src={editAvatar} alt="Clone portrait preview" className="h-16 w-16 rounded-xl object-cover" /><button className="btn btn-ghost" onClick={() => setEditAvatar('')}>Remove image</button></div>}
-          <button className="btn btn-primary" disabled={!editName.trim()} onClick={() => {
+          <button className="btn btn-primary min-h-12 justify-center" disabled={!editName.trim()} onClick={() => {
             if (editing) void db.clones.update(editing.id, { displayName: editName.trim(), avatarDataUrl: editAvatar || undefined })
             setEditing(null)
           }}>Save customization</button>
