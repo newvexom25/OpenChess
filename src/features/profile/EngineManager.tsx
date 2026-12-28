@@ -47,7 +47,10 @@ export default function EngineManager() {
         else expanded.push({ name: file.name, blob: file })
       }
       const scriptFile = expanded.find((f) => /^(engine|stockfish)([-_.][^/]*)?\.js$/i.test(f.name.split('/').pop() ?? f.name)) ?? expanded.find((f) => f.name.toLowerCase().endsWith('.js'))
-      if (!scriptFile) {\n        if (expanded.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('Detected an Android .so native library. It is not a standalone Web Worker, so it cannot run in the current browser engine. Native engine support needs an Android-side UCI adapter.');\n        throw new Error('No JavaScript UCI launcher was found. Select a .js engine, a .zip bundle, or a .tar.gz/.tgz archive containing a JS launcher. WASM and NNUE files are companion assets.');\n      }
+      if (!scriptFile) {
+        if (expanded.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('Detected an Android .so native library. It is not a standalone Web Worker, so it cannot run in the current browser engine. Native engine support needs an Android-side UCI adapter.');
+        throw new Error('No JavaScript UCI launcher was found. Select a .js engine, a .zip bundle, or a .tar.gz/.tgz archive containing a JS launcher. WASM and NNUE files are companion assets.');
+      }
       const assets = expanded.filter((f) => /\.(wasm|nnue)$/i.test(f.name)).map((f) => ({ name: f.name, blob: f.blob }))
       setPending({ scriptName: scriptFile.name, script: scriptFile.blob, assets })
       setMessage('Loaded ' + scriptFile.name + (assets.length ? ' with ' + assets.length + ' companion asset(s).' : '.'))
