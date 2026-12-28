@@ -16,7 +16,7 @@ export function ProfileAccountPanel() {
     <Panel className="grid gap-4 p-4">
       <div>
         <SectionTitle>Account & progress tracking</SectionTitle>
-        <p className="mt-1 text-sm text-fg-3">Your local profile identity and the public Chess.com account used for progression tracking.</p>
+        <p className="mt-1 text-sm text-fg-3">Profile: <strong className="text-fg">{s.accountName.trim() || 'Player'}</strong> · Your local identity and public Chess.com progress settings.</p>
       </div>
       <label className="grid gap-1.5 text-sm font-semibold">
         Display name
