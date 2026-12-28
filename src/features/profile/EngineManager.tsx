@@ -121,11 +121,14 @@ export default function EngineManager() {
     <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-8 lg:px-6">
       <PageHeader title="Engine library" back="/settings" />
       <Panel className="grid gap-4 p-4">
-      <div>
-        <SectionTitle>Engine library</SectionTitle>
-        <p className="mt-1 text-sm text-fg-3">Add a browser-compatible UCI engine, test that it returns legal moves, then select it for analysis.</p>
+      <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-accent/15 via-panel to-raise-2 p-4">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-raise-2 text-3xl text-accent shadow-inner">♟</div>
+        <div className="min-w-0">
+          <SectionTitle>Engine library</SectionTitle>
+          <p className="mt-1 text-sm text-fg-3">Import, test and choose the engine used for analysis.</p>
+        </div>
       </div>
-      <div className="grid gap-3 rounded-lg bg-panel-2 p-3">
+      <div className="grid gap-3 rounded-2xl border border-line bg-panel-2 p-4 shadow-sm">
         <label className="text-sm font-semibold">Engine name
           <input className="field mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My Stockfish build" maxLength={48} />
         </label>
@@ -135,7 +138,7 @@ export default function EngineManager() {
             if (f) void readImage(f).then(setAvatar).catch(() => setError('Could not read that image.'))
           }} />
         </label>
-        {avatar && <img src={avatar} alt="Engine portrait preview" className="h-16 w-16 rounded-xl object-cover" />}
+        {avatar && <div className="flex items-center gap-3 rounded-xl bg-raise/60 p-3"><img src={avatar} alt="Engine portrait preview" className="h-16 w-16 rounded-2xl object-cover ring-2 ring-accent/40" /><span className="text-sm font-semibold text-fg-2">Engine portrait preview</span></div>}
         <label className="text-sm font-semibold">Engine files
           <input className="field mt-1" type="file" multiple accept=".js,.wasm,.nnue,.zip,.tar.gz,.tgz,.so,application/zip,application/wasm,application/gzip,application/x-gzip,application/x-tar,application/octet-stream" onChange={(e) => void chooseFiles(e.target.files)} />
         </label>
