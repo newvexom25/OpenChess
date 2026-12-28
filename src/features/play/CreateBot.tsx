@@ -20,7 +20,7 @@ function imageData(file: File): Promise<string> {
 
 export default function CreateBot() {
   const nav = useNavigate()
-  const bots = useLiveQuery(() => db.clones.where('username').equals('custom').reverse().sortBy('createdAt'), [])
+  const bots = useLiveQuery(async () => (await db.clones.toArray()).filter((bot) => bot.username === 'custom').sort((a, b) => b.createdAt - a.createdAt), [])
   const [tab, setTab] = useState<'create' | 'manage'>('create')
   const [name, setName] = useState('')
   const [elo, setElo] = useState(1200)
