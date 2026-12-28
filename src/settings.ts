@@ -66,6 +66,8 @@ export interface Settings {
   reviewLine: 1 | 2 | 3
   /** Seconds between animated engine moves. */
   reviewPlaybackSeconds: number
+  /** Optional display name shown on the local profile. */
+  accountName: string
   /** Public Chess.com handle to monitor. */
   chessComUsername: string
   /** Automatic check interval, in hours. */
@@ -107,6 +109,7 @@ export const useSettings = create<Settings>()(
       reviewDepth: 14,
       reviewLine: 1,
       reviewPlaybackSeconds: 1,
+      accountName: '',
       chessComUsername: '',
       profileCheckIntervalHours: 24,
       assist: { eval: false, threats: false, suggest: false, feedback: true, engine: false },
