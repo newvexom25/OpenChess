@@ -5,7 +5,6 @@ import { LinkRow, PageHeader, Panel, Segmented, Toggle } from '../../ui/kit'
 import { useSettings, APP_SKINS, BOARD_THEMES, PIECE_SETS, SOUND_SETS, LANGS, LANG_NAMES, PROFILE_CHECK_INTERVALS } from '../../settings'
 import { play, preloadSounds } from '../../chess/sounds'
 import { REPO_URL } from '../../ui/links'
-import EngineManager from './EngineManager'
 
 const KNIGHTS = import.meta.glob('../../assets/pieces/*/wN.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const KINGS = import.meta.glob('../../assets/pieces/*/bK.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -222,7 +221,7 @@ export default function SettingsPage() {
           </div>
         </Panel>
 
-        <EngineManager />
+        <LinkRow to="/settings/engines" size="compact" icon={<span className="grid h-9 w-9 place-items-center rounded-xl bg-raise-2 text-accent">♟</span>} title="ADD ENGINE" sub="Import, test, select and manage your chess engines" />
 
         {/* the backup lives on the profile; this is the way to it from where people look for data tasks */}
         <LinkRow

@@ -3,8 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type EngineAsset, type EngineRow } from '../../db/db'
 import { uid } from '../../chess/util'
 import { resetSharedEngine } from '../../engine/engine'
-import { SELECTED_ENGINE_KEY, testEnginePackage, unzipEnginePackage } from '../../engine/enginePackage'
-import { Panel, SectionTitle } from '../../ui/kit'
+import { SELECTED_ENGINE_KEY, testEnginePackage, unzipEnginePackage, untarGzipEnginePackage } from '../../engine/enginePackage'
+import { PageHeader, Panel, SectionTitle } from '../../ui/kit'
 
 type PendingEngine = { scriptName: string; script: Blob; assets: EngineAsset[] }
 
@@ -41,11 +41,16 @@ export default function EngineManager() {
       const picked = Array.from(list)
       const expanded: { name: string; blob: Blob }[] = []
       for (const file of picked) {
-        if (file.name.toLowerCase().endsWith('.zip')) expanded.push(...await unzipEnginePackage(file))
+        const lower = file.name.toLowerCase()
+        if (lower.endsWith('.tar.gz') || lower.endsWith('.tgz')) expanded.push(...await untarGzipEnginePackage(file))
+        else if (lower.endsWith('.zip')) expanded.push(...await unzipEnginePackage(file))
         else expanded.push({ name: file.name, blob: file })
       }
       const scriptFile = expanded.find((f) => /^(engine|stockfish)([-_.][^/]*)?\.js$/i.test(f.name.split('/').pop() ?? f.name)) ?? expanded.find((f) => f.name.toLowerCase().endsWith('.js'))
-      if (!scriptFile) throw new Error('Choose a UCI JavaScript worker (.js), or a ZIP containing one. WASM and NNUE files are companion assets, not standalone engines.')
+      if (!scriptFile) {
+        if (expanded.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('Detected an Android .so native library. It is not a standalone Web Worker, so it cannot run in the current browser engine. Native engine support needs an Android-side UCI adapter.');
+        throw new Error('No JavaScript UCI launcher was found. Select a .js engine, a .zip bundle, or a .tar.gz/.tgz archive containing a JS launcher. WASM and NNUE files are companion assets.');
+      }
       const assets = expanded.filter((f) => /\.(wasm|nnue)$/i.test(f.name)).map((f) => ({ name: f.name, blob: f.blob }))
       setPending({ scriptName: scriptFile.name, script: scriptFile.blob, assets })
       setMessage('Loaded ' + scriptFile.name + (assets.length ? ' with ' + assets.length + ' companion asset(s).' : '.'))
@@ -113,12 +118,17 @@ export default function EngineManager() {
   }
 
   return (
-    <Panel className="grid gap-4 p-4">
-      <div>
-        <SectionTitle>Engine library</SectionTitle>
-        <p className="mt-1 text-sm text-fg-3">Add a browser-compatible UCI engine, test that it returns legal moves, then select it for analysis.</p>
+    <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-8 lg:px-6">
+      <PageHeader title="Engine library" back="/settings" />
+      <Panel className="grid gap-4 p-4">
+      <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-accent/15 via-panel to-raise-2 p-4">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-raise-2 text-3xl text-accent shadow-inner">♟</div>
+        <div className="min-w-0">
+          <SectionTitle>Engine library</SectionTitle>
+          <p className="mt-1 text-sm text-fg-3">Import, test and choose the engine used for analysis.</p>
+        </div>
       </div>
-      <div className="grid gap-3 rounded-lg bg-panel-2 p-3">
+      <div className="grid gap-3 rounded-2xl border border-line bg-panel-2 p-4 shadow-sm">
         <label className="text-sm font-semibold">Engine name
           <input className="field mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My Stockfish build" maxLength={48} />
         </label>
@@ -128,11 +138,11 @@ export default function EngineManager() {
             if (f) void readImage(f).then(setAvatar).catch(() => setError('Could not read that image.'))
           }} />
         </label>
-        {avatar && <img src={avatar} alt="Engine portrait preview" className="h-16 w-16 rounded-xl object-cover" />}
+        {avatar && <div className="flex items-center gap-3 rounded-xl bg-raise/60 p-3"><img src={avatar} alt="Engine portrait preview" className="h-16 w-16 rounded-2xl object-cover ring-2 ring-accent/40" /><span className="text-sm font-semibold text-fg-2">Engine portrait preview</span></div>}
         <label className="text-sm font-semibold">Engine files
-          <input className="field mt-1" type="file" multiple accept=".js,.wasm,.nnue,.zip,application/zip,application/wasm" onChange={(e) => void chooseFiles(e.target.files)} />
+          <input className="field mt-1" type="file" multiple accept=".js,.wasm,.nnue,.zip,.tar.gz,.tgz,.so,application/zip,application/wasm,application/gzip,application/x-gzip,application/x-tar,application/octet-stream" onChange={(e) => void chooseFiles(e.target.files)} />
         </label>
-        <p className="text-xs text-fg-3">Supported inputs: standalone UCI worker .js; .zip bundle containing a JS launcher; and .wasm / .nnue companion assets selected with the launcher. Native .exe or .so binaries cannot run directly inside the Android WebView.</p>
+        <p className="text-xs text-fg-3">Recognized inputs: .js UCI workers; .zip and .tar.gz/.tgz packages containing a JS launcher; .wasm/.nnue companion assets; and Android .so libraries (detected, but not executable by the WebView importer).</p>
         {pending && <p className="text-xs text-fg-2">{pending.scriptName} · {pending.assets.map((a) => a.name).join(', ') || 'No companion assets'}</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={!pending || working} onClick={() => void test()}>{working ? 'Working…' : 'Test engine'}</button>
@@ -160,6 +170,7 @@ export default function EngineManager() {
         ))}
         {!records?.length && <p className="text-sm text-fg-3">No custom engines added yet.</p>}
       </div>
-    </Panel>
+      </Panel>
+    </div>
   )
 }

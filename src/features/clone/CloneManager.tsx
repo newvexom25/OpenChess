@@ -209,8 +209,12 @@ export default function CloneManager() {
         </section>
       </div>
       {replaceSheet}
-      <Sheet open={!!editing} onClose={() => setEditing(null)} title="Customize clone">
-        <div className="grid gap-3 p-4">
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title="Customize profile">
+        <div className="grid gap-4 p-4">
+          <div className="grid justify-items-center gap-2 rounded-2xl bg-gradient-to-br from-accent/15 via-panel to-raise-2 p-5">
+            {editAvatar ? <img src={editAvatar} alt="Profile preview" className="h-24 w-24 rounded-3xl object-cover ring-2 ring-accent/50" /> : <div className="grid h-24 w-24 place-items-center rounded-3xl bg-raise-2 text-4xl text-accent">♟</div>}
+            <span className="text-sm font-semibold text-fg-2">Profile preview</span>
+          </div>
           <label className="text-sm font-semibold">Display name
             <input className="field mt-1" value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={48} />
           </label>
@@ -221,7 +225,7 @@ export default function CloneManager() {
             }} />
           </label>
           {editAvatar && <div className="flex items-center gap-3"><img src={editAvatar} alt="Clone portrait preview" className="h-16 w-16 rounded-xl object-cover" /><button className="btn btn-ghost" onClick={() => setEditAvatar('')}>Remove image</button></div>}
-          <button className="btn btn-primary" disabled={!editName.trim()} onClick={() => {
+          <button className="btn btn-primary min-h-12 justify-center" disabled={!editName.trim()} onClick={() => {
             if (editing) void db.clones.update(editing.id, { displayName: editName.trim(), avatarDataUrl: editAvatar || undefined })
             setEditing(null)
           }}>Save customization</button>
@@ -276,7 +280,7 @@ function CloneCard({
             {bot.name} <span className="tabular font-semibold text-fg-3">{clone.elo}</span>
           </div>
           <div className="text-sm text-fg-3">
-            {t(`clone.sources.${clone.source}`)} · {t(`clone.periods.${clone.period}`)} · {t('clone.games', { count: clone.games })}
+            {clone.username === 'custom' ? 'Custom bot' : <>{t(`clone.sources.${clone.source}`)} · {t(`clone.periods.${clone.period}`)} · {t('clone.games', { count: clone.games })}</>}
           </div>
         </div>
       </div>
@@ -293,9 +297,9 @@ function CloneCard({
         <button className="btn btn-primary" onClick={() => onPlay(playUrl)}>
           {resuming ? t('play.continue') : t('clone.play')}
         </button>
-        <button className="btn" onClick={onUpdate} disabled={busy}>
+        {clone.username !== 'custom' && <button className="btn" onClick={onUpdate} disabled={busy}>
           <ArrowsClockwise size={18} weight="bold" /> {t('clone.update')}
-        </button>
+        </button>}
         <button className="btn" onClick={onCustomize}>Customize</button>
         <button className="btn btn-ghost ml-auto" onClick={onDelete} aria-label={t('common.delete')}>
           <Trash size={18} weight="bold" />
