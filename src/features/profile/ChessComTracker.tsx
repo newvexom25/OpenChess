@@ -180,7 +180,7 @@ export function ChessComTracker() {
       <ProfileAccountPanel />
       <Panel className="p-4">
         <SectionTitle>Chess.com progress</SectionTitle>
-        <p className="mt-2 text-sm text-fg-2">Add your public Chess.com username in Settings to track your recent games, review your decisions, and identify recurring mistakes.</p>
+        <p className="mt-2 text-sm text-fg-2">Add your public Chess.com username above to track recent games, review your decisions, and identify recurring mistakes.</p>
       </Panel>
       </>
     )
