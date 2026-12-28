@@ -7,6 +7,7 @@ import { parseGame, chessAnalyst, analyzeGame } from '../review/analyze'
 import { sharedEngine } from '../../engine/engine'
 import { SectionTitle } from '../../ui/kit'
 import { Panel } from '../../ui/kit'
+import { ProfileAccountPanel } from './ProfileAccountPanel'
 
 const API_REFRESH_FLOOR_MS = 12 * 60 * 60 * 1000
 const TRACKER_KEY = (user: string) => 'chesscom-tracker:' + user.toLowerCase()
@@ -172,14 +173,19 @@ export function ChessComTracker() {
 
   if (!username) {
     return (
+      <>
+      <ProfileAccountPanel />
       <Panel className="p-4">
         <SectionTitle>Chess.com progress</SectionTitle>
         <p className="mt-2 text-sm text-fg-2">Add your public Chess.com username in Settings to track your recent games, review your decisions, and identify recurring mistakes.</p>
       </Panel>
+      </>
     )
   }
 
   return (
+    <>
+    <ProfileAccountPanel />
     <Panel className="grid gap-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -220,6 +226,7 @@ export function ChessComTracker() {
       </div>
       <p className="text-xs text-fg-3">Only public games are read. Already-reviewed game IDs are skipped, so refreshes do not repeat their analysis. Automatic checks run while the app is open; server-side archive caching can delay fresh games.</p>
     </Panel>
+    </>
   )
 }
 
