@@ -6,6 +6,7 @@ import { Home } from '../features/home/Home'
 
 const PlayHub = lazy(() => import('../features/play/PlayHub'))
 const PlayBot = lazy(() => import('../features/play/PlayBot'))
+const CreateBot = lazy(() => import('../features/play/CreateBot'))
 const PlayLocal = lazy(() => import('../features/play/PlayLocal'))
 const League = lazy(() => import('../features/league/LeagueScreen'))
 const VariantsHub = lazy(() => import('../features/variants/VariantsHub'))
@@ -67,6 +68,7 @@ const page = (C: ComponentType) => () => createElement(C)
 export const APP_ROUTES: AppRoute[] = [
   { path: '', element: page(Home), skeleton: 'hub', nav: { label: 'nav.home', icon: 'home', rail: 'top', mobile: 'bar' } },
   { path: 'play', element: page(PlayHub), title: 'nav.play', skeleton: 'setup', nav: { label: 'nav.play', icon: 'play', rail: 'top', mobile: 'bar' } },
+  { path: 'bots/create', element: page(CreateBot), title: 'Create a bot', section: '/play', skeleton: 'setup' },
   { path: 'league', element: page(League), title: 'league.title', skeleton: 'hub', nav: { label: 'league.title', icon: 'league', rail: 'top', mobile: 'more' } },
   { path: 'variants', element: page(VariantsHub), title: 'variants.title', skeleton: 'hub', nav: { label: 'variants.title', icon: 'variants', rail: 'top', mobile: 'more' } },
   { path: 'puzzles', element: page(PuzzlesHub), title: 'nav.puzzles', skeleton: 'hub', nav: { label: 'nav.puzzles', icon: 'puzzles', rail: 'top', mobile: 'bar' } },
