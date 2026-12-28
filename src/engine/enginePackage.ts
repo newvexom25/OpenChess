@@ -156,7 +156,8 @@ export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile
   }
   return files
 }
-\n/** Sends the UCI handshake and a shallow start-position search; a saved engine must actually answer. */
+
+/** Sends the UCI handshake and a shallow start-position search; a saved engine must actually answer. */
 export async function testEnginePackage(script: Blob, assets: EngineAsset[]): Promise<string> {
   const pkg = createEngineWorker(script, assets)
   const worker = new UciWorker(pkg.url, 'Imported engine')
