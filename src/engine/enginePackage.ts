@@ -100,7 +100,10 @@ export async function unzipEnginePackage(zip: Blob): Promise<PackageFile[]> {
     }
     files.push({ name, blob: new Blob([unpacked]) })
   }
-  if (!files.some((f) => f.name.toLowerCase().endsWith('.js'))) {\n    if (files.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('This ZIP contains an Android .so native library, not a JavaScript UCI worker. OpenChess currently cannot load arbitrary native engine libraries; they need a dedicated Android native adapter.');\n    throw new Error('The ZIP must contain a JavaScript UCI engine launcher. Native .so files are detected but cannot be run by the WebView engine.');\n  }
+  if (!files.some((f) => f.name.toLowerCase().endsWith('.js'))) {
+    if (files.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('This ZIP contains an Android .so native library, not a JavaScript UCI worker. OpenChess currently cannot load arbitrary native engine libraries; they need a dedicated Android native adapter.');
+    throw new Error('The ZIP must contain a JavaScript UCI engine launcher. Native .so files are detected but cannot be run by the WebView engine.');
+  }
   return files
 }
 
