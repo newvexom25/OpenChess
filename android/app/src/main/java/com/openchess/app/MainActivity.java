@@ -1,7 +1,6 @@
 package com.openchess.app;
 
 import android.content.pm.ActivityInfo;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -14,10 +13,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SharedTextPlugin.class);
         super.onCreate(savedInstanceState);
 
-        // Keep phones in portrait, but give tablets a proper landscape workspace.
-        // smallestScreenWidthDp is stable across rotation, unlike screenWidthDp.
+        // Tablets follow the physical device orientation in both portrait and landscape.
+        // Phones remain portrait. smallestScreenWidthDp is stable across rotation.
         int orientation = getResources().getConfiguration().smallestScreenWidthDp >= 600
-                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
         setRequestedOrientation(orientation);
 
