@@ -24,7 +24,7 @@ const remembered = (source: CloneSource) => (source === 'local' ? '' : remembere
 export default function CloneManager() {
   const { t } = useTranslation()
   const online = useOnline()
-  const clones = useLiveQuery(() => db.clones.orderBy('createdAt').reverse().toArray(), [])
+  const clones = useLiveQuery(() => db.clones.orderBy('createdAt').reverse().filter((clone) => clone.username !== 'custom').toArray(), [])
   // the chosen source lives in the URL, so a reload opens the same tab (as in Play and Games)
   const [source, setSource] = useUrlState<CloneSource>('tab', 'chesscom', SOURCES)
   const [username, setUsername] = useState(() => remembered(source))

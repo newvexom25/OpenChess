@@ -139,8 +139,8 @@ export default function PlayHub() {
   const modes = [
     { to: '/league', icon: Ranking, label: t('league.title') },
     { to: '/variants', icon: SquaresFour, label: t('variants.title') },
-    { to: '/play/local', icon: Users, label: t('play.local') },
-    { to: '/bots/create', icon: Sparkle, label: 'Create bot' },
+    { to: '/play/local', icon: Users, label: 'In-person play' },
+    { to: '/bots/create', icon: Sparkle, label: 'My bots' },
   ]
 
   return (

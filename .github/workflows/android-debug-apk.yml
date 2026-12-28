@@ -3,7 +3,7 @@ name: Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/tablet-landscape]
+    branches: [main, feature/tablet-landscape, feature/profile-local-play-bot-management]
     paths:
       - 'android/**'
       - 'src/**'

@@ -176,14 +176,15 @@
 }
 :root[data-skin='cream'] {
   color-scheme: light;
-  --bg: #e8e2d7; --bg-rail: #f5f0e7; --panel: #fbf8f1; --panel-2: #f0eadf;
-  --raise: #e6dece; --raise-2: #d9cebb; --line: #d7cdbb; --line-strong: #81745f;
-  --text: #28251f; --text-2: #514a3e; --text-3: #746b5d;
-  --accent: #86643c; --accent-hi: #a17d52; --accent-lo: #5d4228; --accent-mark: #86643c;
+  /* Muted ivory and warm stone: premium light mode without pure-white glare. */
+  --bg: #dcd6cb; --bg-rail: #e9e3d8; --panel: #eee9df; --panel-2: #e6e0d5;
+  --raise: #d9d2c6; --raise-2: #ccc3b5; --line: #c9c0b2; --line-strong: #756b5c;
+  --text: #28251f; --text-2: #514a3e; --text-3: #6c6458;
+  --accent: #795a35; --accent-hi: #92704a; --accent-lo: #523b24; --accent-mark: #795a35;
   --win-text: #3d6b1f; --loss-text: #a8321f;
-  --page-glow: radial-gradient(ellipse at 8% -8%, rgb(180 149 100 / .20), transparent 48%), radial-gradient(ellipse at 100% 70%, rgb(153 125 86 / .10), transparent 42%);
-  --panel-shadow: 0 10px 26px rgb(74 57 36 / .08), inset 0 1px 0 white;
-  --panel-edge: rgb(118 91 55 / .14); --skin-ornament: rgb(118 91 55 / .24); --radius: 11px; --radius-lg: 18px;
+  --page-glow: radial-gradient(ellipse at 8% -8%, rgb(180 149 100 / .12), transparent 48%), radial-gradient(ellipse at 100% 70%, rgb(153 125 86 / .06), transparent 42%);
+  --panel-shadow: 0 8px 22px rgb(74 57 36 / .07), inset 0 1px 0 rgb(255 255 255 / .35);
+  --panel-edge: rgb(118 91 55 / .12); --skin-ornament: rgb(118 91 55 / .18); --radius: 11px; --radius-lg: 18px;
 }
 :root[data-skin='cream'][data-theme='dark'] { color-scheme: light; }
 body { background-color: var(--bg); background-image: var(--page-glow); background-attachment: fixed; }
@@ -192,6 +193,9 @@ body { background-color: var(--bg); background-image: var(--page-glow); backgrou
 :root[data-skin] .btn { border-radius: calc(var(--radius) * .8); transition: transform .18s var(--ease-out), background-color .18s ease, box-shadow .18s ease; }
 :root[data-skin] .btn-primary { box-shadow: 0 4px 0 color-mix(in oklch, var(--accent-lo) 85%, black), 0 8px 22px color-mix(in oklch, var(--accent) 22%, transparent); }
 :root[data-skin] .field { border-radius: calc(var(--radius) * .72); background: color-mix(in oklch, var(--panel-2) 82%, transparent); }
+:root[data-skin] select.field { color: var(--text); background-color: var(--panel-2); border-color: var(--line); }
+:root[data-skin] select.field option { color: var(--text); background: var(--panel); }
+:root[data-skin] input::placeholder, :root[data-skin] textarea::placeholder { color: var(--text-3); opacity: .82; }
 :root[data-skin] .board-layout .bl-side { border-radius: var(--radius-lg); }
 /* Preserve the high-contrast setting when a personalized accent is selected. */
 :root[data-contrast='high'][data-skin='gold'] { --accent: #76591f; --accent-hi: #856323; --accent-lo: #513d18; }
