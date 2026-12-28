@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, ChessKnight, Sparkle } from '@phosphor-icons/react'
+import { Camera, Horse, Sparkle } from '@phosphor-icons/react'
 import { db, type CloneRow } from '../../db/db'
 import { uid } from '../../chess/util'
 import { PageHeader, Panel } from '../../ui/kit'
@@ -44,7 +44,7 @@ export default function CreateBot() {
       <Panel className="overflow-hidden">
         <div className="relative grid justify-items-center gap-3 bg-gradient-to-br from-accent/20 via-panel to-raise-2 px-5 py-8 text-center">
           <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-3xl border-2 border-accent/50 bg-panel shadow-lg">
-            {avatar ? <img src={avatar} alt="Bot portrait preview" className="h-full w-full object-cover" /> : <ChessKnight size={64} weight="duotone" className="text-accent" />}
+            {avatar ? <img src={avatar} alt="Bot portrait preview" className="h-full w-full object-cover" /> : <Horse size={64} weight="duotone" className="text-accent" />}
           </div>
           <div>
             <div className="text-xl font-extrabold">{name.trim() || 'Your new bot'}</div>
