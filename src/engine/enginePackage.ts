@@ -147,7 +147,9 @@ export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile
       if (size > 200 * 1024 * 1024 || totalSize > 512 * 1024 * 1024) {
         throw new Error('The engine package is too large to import.')
       }
-      files.push({ name: base, blob: new Blob([fileBytes]) })
+      const blobBuffer = new ArrayBuffer(fileBytes.byteLength)
+      new Uint8Array(blobBuffer).set(fileBytes)
+      files.push({ name: base, blob: new Blob([blobBuffer]) })
     }
     cursor += 512 + Math.ceil(size / 512) * 512
   }
