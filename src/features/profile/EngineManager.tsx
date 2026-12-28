@@ -4,7 +4,7 @@ import { db, type EngineAsset, type EngineRow } from '../../db/db'
 import { uid } from '../../chess/util'
 import { resetSharedEngine } from '../../engine/engine'
 import { SELECTED_ENGINE_KEY, testEnginePackage, unzipEnginePackage, untarGzipEnginePackage } from '../../engine/enginePackage'
-import { Panel, SectionTitle } from '../../ui/kit'
+import { PageHeader, Panel, SectionTitle } from '../../ui/kit'
 
 type PendingEngine = { scriptName: string; script: Blob; assets: EngineAsset[] }
 
@@ -118,7 +118,9 @@ export default function EngineManager() {
   }
 
   return (
-    <Panel className="grid gap-4 p-4">
+    <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-8 lg:px-6">
+      <PageHeader title="Engine library" back="/settings" />
+      <Panel className="grid gap-4 p-4">
       <div>
         <SectionTitle>Engine library</SectionTitle>
         <p className="mt-1 text-sm text-fg-3">Add a browser-compatible UCI engine, test that it returns legal moves, then select it for analysis.</p>
@@ -165,6 +167,7 @@ export default function EngineManager() {
         ))}
         {!records?.length && <p className="text-sm text-fg-3">No custom engines added yet.</p>}
       </div>
-    </Panel>
+      </Panel>
+    </div>
   )
 }
