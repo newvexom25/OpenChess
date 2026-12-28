@@ -77,7 +77,7 @@ export async function unzipEnginePackage(zip: Blob): Promise<PackageFile[]> {
     if (!archiveName || archiveName.endsWith('/') || archiveName.startsWith('__MACOSX/')) continue
     const name = archiveName.split('/').pop() ?? archiveName
     const extension = name.toLowerCase().split('.').pop()
-    if (!['js', 'wasm', 'nnue'].includes(extension ?? '')) continue
+    if (!['js', 'wasm', 'nnue', 'so'].includes(extension ?? '')) continue
     totalSize += uncompressedSize
     if (uncompressedSize > 200 * 1024 * 1024 || totalSize > 512 * 1024 * 1024) throw new Error('The engine package is too large to import.')
     if (view.getUint32(localOffset, true) !== 0x04034b50) continue
@@ -100,11 +100,60 @@ export async function unzipEnginePackage(zip: Blob): Promise<PackageFile[]> {
     }
     files.push({ name, blob: new Blob([unpacked]) })
   }
-  if (!files.some((f) => f.name.toLowerCase().endsWith('.js'))) throw new Error('The ZIP must contain a JavaScript UCI engine launcher.')
+  if (!files.some((f) => f.name.toLowerCase().endsWith('.js'))) {\n    if (files.some((f) => f.name.toLowerCase().endsWith('.so'))) throw new Error('This ZIP contains an Android .so native library, not a JavaScript UCI worker. OpenChess currently cannot load arbitrary native engine libraries; they need a dedicated Android native adapter.');\n    throw new Error('The ZIP must contain a JavaScript UCI engine launcher. Native .so files are detected but cannot be run by the WebView engine.');\n  }
   return files
 }
 
-/** Sends the UCI handshake and a shallow start-position search; a saved engine must actually answer. */
+
+
+/** Reads a gzip-compressed TAR and extracts supported browser-engine files. */
+export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile[]> {
+  let bytes: Uint8Array
+  try {
+    const stream = archive.stream().pipeThrough(new DecompressionStream('gzip'))
+    bytes = new Uint8Array(await new Response(stream).arrayBuffer())
+  } catch {
+    throw new Error('This .tar.gz archive could not be decompressed. Check that it is a valid gzip-compressed TAR file.')
+  }
+
+  const decoder = new TextDecoder()
+  const files: PackageFile[] = []
+  let cursor = 0
+  let totalSize = 0
+  while (cursor + 512 <= bytes.length) {
+    const header = bytes.subarray(cursor, cursor + 512)
+    if (header.every((byte) => byte === 0)) break
+    const nameEnd = header.indexOf(0)
+    const name = decoder.decode(header.subarray(0, nameEnd < 0 ? 100 : nameEnd))
+    const prefixEnd = header.subarray(345, 500).indexOf(0)
+    const prefix = decoder.decode(header.subarray(345, prefixEnd < 0 ? 155 : prefixEnd))
+    const fullName = prefix ? prefix + '/' + name : name
+    const sizeText = decoder.decode(header.subarray(124, 136)).replace(/\\0.*$/, '').trim()
+    const size = Number.parseInt(sizeText || '0', 8)
+    if (!Number.isFinite(size) || size < 0 || cursor + 512 + size > bytes.length) {
+      throw new Error('The TAR archive has an invalid file entry.')
+    }
+    const base = fullName.split('/').pop() ?? fullName
+    const extension = base.toLowerCase().split('.').pop()
+    if (['js', 'wasm', 'nnue', 'so'].includes(extension ?? '')) {
+      totalSize += size
+      if (size > 200 * 1024 * 1024 || totalSize > 512 * 1024 * 1024) {
+        throw new Error('The engine package is too large to import.')
+      }
+      files.push({ name: base, blob: new Blob([bytes.slice(cursor + 512, cursor + 512 + size)]) })
+    }
+    cursor += 512 + Math.ceil(size / 512) * 512
+  }
+
+  if (!files.some((file) => file.name.toLowerCase().endsWith('.js'))) {
+    if (files.some((file) => file.name.toLowerCase().endsWith('.so'))) {
+      throw new Error('This .tar.gz contains an Android .so native library, not a JavaScript UCI worker. OpenChess currently cannot load arbitrary native engine libraries; they need a dedicated Android native adapter.')
+    }
+    throw new Error('The .tar.gz archive was read, but it does not contain a JavaScript UCI engine launcher. Native Android binaries need a separate native execution adapter.')
+  }
+  return files
+}
+\n/** Sends the UCI handshake and a shallow start-position search; a saved engine must actually answer. */
 export async function testEnginePackage(script: Blob, assets: EngineAsset[]): Promise<string> {
   const pkg = createEngineWorker(script, assets)
   const worker = new UciWorker(pkg.url, 'Imported engine')
