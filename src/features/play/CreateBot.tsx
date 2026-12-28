@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Camera, ChessKnight, Sparkle } from '@phosphor-icons/react'
+import { Camera, ChessKnight, Sparkle } from '@phosphor-icons/react'
 import { db, type CloneRow } from '../../db/db'
 import { uid } from '../../chess/util'
 import { PageHeader, Panel } from '../../ui/kit'
