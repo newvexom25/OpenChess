@@ -62,6 +62,7 @@ export async function unzipEnginePackage(zip: Blob): Promise<PackageFile[]> {
   let cursor = view.getUint32(end + 16, true)
   const decoder = new TextDecoder()
   const files: PackageFile[] = []
+  const nativeFiles: string[] = []
   let totalSize = 0
   for (let i = 0; i < entries; i++) {
     if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error('The ZIP package directory is damaged.')
@@ -138,19 +139,22 @@ export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile
     }
     const base = fullName.split('/').pop() ?? fullName
     const extension = base.toLowerCase().split('.').pop()
-    if (['js', 'wasm', 'nnue', 'so'].includes(extension ?? '')) {
+    const fileBytes = bytes.subarray(cursor + 512, cursor + 512 + size)
+    const isElf = fileBytes.length >= 4 && fileBytes[0] === 0x7f && fileBytes[1] === 0x45 && fileBytes[2] === 0x4c && fileBytes[3] === 0x46
+    if (extension === 'so' || isElf) nativeFiles.push(base)
+    if (['js', 'wasm', 'nnue'].includes(extension ?? '')) {
       totalSize += size
       if (size > 200 * 1024 * 1024 || totalSize > 512 * 1024 * 1024) {
         throw new Error('The engine package is too large to import.')
       }
-      files.push({ name: base, blob: new Blob([bytes.slice(cursor + 512, cursor + 512 + size)]) })
+      files.push({ name: base, blob: new Blob([fileBytes]) })
     }
     cursor += 512 + Math.ceil(size / 512) * 512
   }
 
   if (!files.some((file) => file.name.toLowerCase().endsWith('.js'))) {
-    if (files.some((file) => file.name.toLowerCase().endsWith('.so'))) {
-      throw new Error('This .tar.gz contains an Android .so native library, not a JavaScript UCI worker. OpenChess currently cannot load arbitrary native engine libraries; they need a dedicated Android native adapter.')
+    if (nativeFiles.length) {
+      throw new Error('This .tar.gz contains native Android engine file(s): ' + nativeFiles.join(', ') + '. They were recognized, but native ELF engines need an Android-side UCI process adapter; they cannot run as browser workers.')
     }
     throw new Error('The .tar.gz archive was read, but it does not contain a JavaScript UCI engine launcher. Native Android binaries need a separate native execution adapter.')
   }
