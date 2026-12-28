@@ -62,7 +62,6 @@ export async function unzipEnginePackage(zip: Blob): Promise<PackageFile[]> {
   let cursor = view.getUint32(end + 16, true)
   const decoder = new TextDecoder()
   const files: PackageFile[] = []
-  const nativeFiles: string[] = []
   let totalSize = 0
   for (let i = 0; i < entries; i++) {
     if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error('The ZIP package directory is damaged.')
@@ -122,6 +121,7 @@ export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile
 
   const decoder = new TextDecoder()
   const files: PackageFile[] = []
+  const nativeFiles: string[] = []
   let cursor = 0
   let totalSize = 0
   while (cursor + 512 <= bytes.length) {
@@ -132,7 +132,7 @@ export async function untarGzipEnginePackage(archive: Blob): Promise<PackageFile
     const prefixEnd = header.subarray(345, 500).indexOf(0)
     const prefix = decoder.decode(header.subarray(345, prefixEnd < 0 ? 155 : prefixEnd))
     const fullName = prefix ? prefix + '/' + name : name
-    const sizeText = decoder.decode(header.subarray(124, 136)).replace(/\\0.*$/, '').trim()
+    const sizeText = decoder.decode(header.subarray(124, 136)).replace(/\0.*$/, '').trim()
     const size = Number.parseInt(sizeText || '0', 8)
     if (!Number.isFinite(size) || size < 0 || cursor + 512 + size > bytes.length) {
       throw new Error('The TAR archive has an invalid file entry.')
