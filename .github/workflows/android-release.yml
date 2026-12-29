@@ -81,7 +81,7 @@ jobs:
           (cd dist && zip -qr "$RUNNER_TEMP/open-chess-web-update.zip" .)
           HASH=$(sha256sum "$RUNNER_TEMP/open-chess-web-update.zip" | cut -d ' ' -f 1)
           VERSION=$(node -p "require('./package.json').version")
-          MIN_NATIVE_VERSION=$(tr -d '\\r\\n' < android/native-version.txt)
+          MIN_NATIVE_VERSION=$(tail -n 1 android/native-version.txt)
           node -e "const fs=require('fs'); fs.writeFileSync(process.argv[1], JSON.stringify({version:process.argv[2],minNativeVersion:process.argv[3],bundleUrl:'https://github.com/newvexom25/OpenChess/releases/latest/download/open-chess-web-update.zip',sha256:process.argv[4]}, null, 2)+'\\n')" "$RUNNER_TEMP/open-chess-update.json" "$VERSION" "$MIN_NATIVE_VERSION" "$HASH"
       - name: Attach APK and hybrid update assets to the release
         env:
