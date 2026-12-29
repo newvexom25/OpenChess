@@ -9,6 +9,8 @@ android/.gradle
 android/local.properties
 *.keystore
 *.jks
+*.p12
+*.pfx
 android/keystore.properties
 .impeccable/live
 data-cache
