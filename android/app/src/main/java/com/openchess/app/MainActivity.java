@@ -9,8 +9,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // before super: the bridge is built there, and it hands the launch intent to the plugins
+        // Register before super: Capacitor constructs the bridge and discovers these plugins there.
         registerPlugin(SharedTextPlugin.class);
+        registerPlugin(UpdateManagerPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Tablets follow the physical device orientation in both portrait and landscape.
