@@ -3,7 +3,7 @@ name: Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/tablet-landscape, feature/profile-local-play-bot-management]
+    branches: [main, feature/tablet-landscape, feature/profile-local-play-bot-management, feature/hybrid-github-updater]
     paths:
       - 'android/**'
       - 'src/**'
@@ -11,6 +11,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-debug-apk.yml'
+      - '.github/workflows/android-release.yml'
 
 permissions:
   contents: read

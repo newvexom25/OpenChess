@@ -1,0 +1,3 @@
+# Minimum Android native version compatible with OTA web bundles.
+# Bump this to the package version whenever native Android code or plugin APIs change.
+0.16.0

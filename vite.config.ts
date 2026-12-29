@@ -3,7 +3,9 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+
+const appVersion = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version
 
 // the defaults in src/settings.ts: only these are precached, the other sets cache when picked
 const DEFAULT_PIECES = 'staunty'
@@ -75,6 +77,7 @@ function csp(): Plugin {
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   build: {
     // the default piece set ships inline in the CSS; the others load on demand
     assetsInlineLimit: (file) => (file.includes('/pieces/') ? file.includes(`/${DEFAULT_PIECES}/`) : undefined),
