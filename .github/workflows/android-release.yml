@@ -67,7 +67,7 @@ jobs:
       - name: Build signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          OC_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          OC_KEYSTORE_FILE: ${{ runner.temp }}/release.p12
           OC_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           OC_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           OC_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
