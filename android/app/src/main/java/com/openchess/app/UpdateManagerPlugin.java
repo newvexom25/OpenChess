@@ -46,16 +46,29 @@ public class UpdateManagerPlugin extends Plugin {
     public void load() {
         super.load();
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
+        // A newly installed APK contains its own matching web bundle. Discard an OTA bundle
+        // whenever the native APK version changes, because native/web APIs may have changed.
+        String nativeVersion = getNativeVersion();
+        String previousNativeVersion = prefs.getString("nativeVersion", "");
+        if (!nativeVersion.equals(previousNativeVersion)) {
+            prefs.edit().putString("nativeVersion", nativeVersion)
+                .remove("activePath").remove("installedBundleVersion")
+                .remove("previousPath").remove("previousBundleVersion")
+                .putBoolean("awaitingConfirmation", false).apply();
+        }
         // If the last activation never reached React's startup confirmation, restore the
         // previous known-good bundle before loading the WebView.
         if (prefs.getBoolean("awaitingConfirmation", false)) {
             String previous = prefs.getString("previousPath", "");
+            String previousVersion = prefs.getString("previousBundleVersion", "");
             SharedPreferences.Editor edit = prefs.edit().putBoolean("awaitingConfirmation", false)
-                .remove("previousPath");
+                .remove("previousPath").remove("previousBundleVersion");
             if (previous != null && !previous.isEmpty() && new File(previous, "index.html").isFile()) {
                 edit.putString("activePath", previous);
+                if (previousVersion != null && !previousVersion.isEmpty()) edit.putString("installedBundleVersion", previousVersion);
+                else edit.remove("installedBundleVersion");
             } else {
-                edit.remove("activePath");
+                edit.remove("activePath").remove("installedBundleVersion");
             }
             edit.apply();
         }
@@ -75,11 +88,18 @@ public class UpdateManagerPlugin extends Plugin {
             String version = manifest.getString("version");
             String bundleUrl = manifest.getString("bundleUrl");
             String sha256 = manifest.getString("sha256").toLowerCase(Locale.ROOT);
+            String minNativeVersion = manifest.getString("minNativeVersion");
             if (!EXPECTED_BUNDLE_URL.equals(bundleUrl) || !sha256.matches("[a-f0-9]{64}")) {
                 throw new IllegalArgumentException("Invalid update manifest");
             }
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
+            String installedBundleVersion = prefs.getString("installedBundleVersion", currentVersion);
+            String effectiveVersion = compareVersions(installedBundleVersion, currentVersion) > 0
+                ? installedBundleVersion : currentVersion;
             JSObject result = new JSObject();
-            boolean available = compareVersions(version, currentVersion) > 0;
+            boolean nativeCompatible = compareVersions(currentVersion, minNativeVersion) >= 0;
+            boolean available = nativeCompatible && compareVersions(version, effectiveVersion) > 0;
+            result.put("requiresApk", !nativeCompatible);
             result.put("available", available);
             if (available) {
                 result.put("version", version);
@@ -127,9 +147,12 @@ public class UpdateManagerPlugin extends Plugin {
 
             SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
             String oldPath = prefs.getString("activePath", "");
+            String oldVersion = prefs.getString("installedBundleVersion", "");
             prefs.edit()
                 .putString("previousPath", oldPath == null ? "" : oldPath)
+                .putString("previousBundleVersion", oldVersion == null ? "" : oldVersion)
                 .putString("activePath", target.getAbsolutePath())
+                .putString("installedBundleVersion", version)
                 .putBoolean("awaitingConfirmation", true)
                 .apply();
 
@@ -146,8 +169,18 @@ public class UpdateManagerPlugin extends Plugin {
     @PluginMethod
     public void confirmStartup(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
-        prefs.edit().putBoolean("awaitingConfirmation", false).remove("previousPath").apply();
+        prefs.edit().putBoolean("awaitingConfirmation", false)
+            .remove("previousPath").remove("previousBundleVersion").apply();
         call.resolve();
+    }
+
+    private String getNativeVersion() {
+        try {
+            return getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "0.0.0";
+        }
     }
 
     private JSONObject readManifest() throws Exception {
